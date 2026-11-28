@@ -9,8 +9,10 @@ also says to re-read the handoff and `git status` before editing on. It names th
 the vault that `chay_luat.py --check` would report (most of them are not run).
 PreCompact: prints what the compaction summary has to keep (branch and worktree in use,
 files changed but not committed, what is done and not done with executed / inspected /
-assumed labels, questions waiting for Aurel) and a reminder to run `ban-giao` before the
-session ends.
+assumed labels, questions waiting for Aurel) and how the session closes, by session type
+(0.11.0): a System Session runs `ban-giao` and updates `session-handoff`; a project session
+records its state in its project overview and `05_Management/viec-mo.md`, never in
+`session-handoff`.
 
 Pointers only, never note content, so the lane rules of CLAUDE.md Invariant 6 hold. It never
 blocks: any error prints nothing and exits 0. Output is capped at 1,500 characters. Outside
@@ -42,7 +44,14 @@ PRECOMPACT_HEAD = (
     "- câu hỏi đang chờ Aurel và quyết định Aurel đã đưa trong phiên.\n"
     "Trạng thái lúc tóm tắt:"
 )
-PRECOMPACT_TAIL = "Trước khi kết thúc phiên: chạy skill vault-ops `ban-giao` để cập nhật [[session-handoff]]."
+# By session type (0.11.0; the "Project session" row of session-handoff-workflow): only System
+# Sessions update the handoff (Aurel, 2026-11-23).
+PRECOMPACT_TAIL = (
+    "Trước khi kết thúc phiên ([[session-handoff-workflow]]):\n"
+    "- phiên hệ thống: chạy skill vault-ops `ban-giao` để cập nhật [[session-handoff]];\n"
+    "- phiên project: ghi trạng thái vào note tổng quan của project và `05_Management/viec-mo.md` "
+    "(project portfolio: [[viec-mo-portfolio]]), không ghi vào [[session-handoff]] hay [[open-items-dashboard]]."
+)
 RESUME_NOTE = ("- Ngữ cảnh vừa được tóm tắt hoặc mở lại: đọc lại handoff và chạy `git status` / "
                "`git worktree list` trước khi sửa tiếp; đừng dựa vào trí nhớ về file đã sửa.")
 
@@ -99,6 +108,16 @@ def state_lines(vault: Path) -> list[str]:
     return lines
 
 
+def precompact_text(lines: list[str]) -> str:
+    """Head, state lines and the closing reminder within LIMIT. A long state list is cut, never
+    the reminder at the end (0.11.0)."""
+    body = "\n".join([PRECOMPACT_HEAD, *lines])
+    room = LIMIT - len(PRECOMPACT_TAIL) - 1
+    if len(body) > room:
+        body = body[:max(room - 1, 0)] + "…"
+    return body + "\n" + PRECOMPACT_TAIL
+
+
 def broken_rules(vault: Path) -> list[str]:
     """One line naming the hook rules that `chay_luat.py --check` would report."""
     try:
@@ -124,7 +143,7 @@ def main() -> int:
             return 0
         lines = state_lines(vault)
         if event == "PreCompact":
-            print("\n".join([PRECOMPACT_HEAD, *lines, PRECOMPACT_TAIL])[:LIMIT])
+            print(precompact_text(lines))
         elif event == "SessionStart":
             source = str(data.get("source") or "startup")
             parts = [f"[vault-ops] Trạng thái lúc mở phiên ({source}):", *lines, *broken_rules(vault)]

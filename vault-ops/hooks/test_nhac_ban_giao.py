@@ -73,6 +73,20 @@ def main() -> int:
         results.append(("PreCompact: exit 0, dặn giữ lại và nhắc ban-giao",
                         code == 0 and "giữ lại" in out and "`ban-giao`" in out and "nhánh `main`" in out))
         results.append(("PreCompact: không quá 1.500 ký tự", len(out.strip()) <= 1500))
+        # 0.11.0: how the session closes depends on its type.
+        results.append(("PreCompact: phiên hệ thống chạy ban-giao, cập nhật session-handoff",
+                        "phiên hệ thống: chạy skill vault-ops `ban-giao` để cập nhật [[session-handoff]]" in out))
+        results.append(("PreCompact: phiên project ghi vào overview và viec-mo, không vào session-handoff",
+                        "phiên project:" in out and "`05_Management/viec-mo.md`" in out
+                        and "không ghi vào [[session-handoff]]" in out))
+        sys.path.insert(0, str(HOOK.parent))
+        import nhac_ban_giao as nbg
+        long_text = nbg.precompact_text(["- " + "x" * 3000])
+        results.append(("PreCompact: trạng thái dài bị cắt, lời nhắc cuối vẫn đủ",
+                        len(long_text) <= nbg.LIMIT and long_text.endswith(nbg.PRECOMPACT_TAIL)
+                        and "…" in long_text))
+        results.append(("PreCompact: trạng thái ngắn không bị cắt",
+                        nbg.precompact_text(["- a"]) == f"{nbg.PRECOMPACT_HEAD}\n- a\n{nbg.PRECOMPACT_TAIL}"))
 
         outside = tmp / "outside"
         outside.mkdir()

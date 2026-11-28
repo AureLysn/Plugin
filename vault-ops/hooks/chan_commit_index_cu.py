@@ -18,6 +18,11 @@ git-guard module kept in step by `test_ban_sao.py` (0.10.0, plugin-benchmark-202
 N5). Unreadable input fails open (exit 0) unless `GIT_GUARD_STRICT=1` is set, the switch of
 git-guard (G4): then it blocks.
 
+The fix it prints depends on where the vault root runs (0.11.0; session-handoff-workflow step
+5): in the main tree `vault_index.py --build --include-fiction`; in a worktree `--build`
+alone, because `--include-fiction` would rewrite the fiction index of the nested checkout.
+`vault_index.py --check` words it the same way.
+
 Exit 0 = allow, 2 = block (stderr shown to Claude).
 """
 
@@ -66,6 +71,11 @@ REPO_INDEX = {
 INDEX_SCRIPT_CANDIDATES = (
     Path("01_Origine/04_Tools/VaultTool/Core/vault_index.py"),
 )
+
+# The two repositories nested in the vault root (README §4). A worktree of the vault root
+# holds them only as detached checkouts (git-guard git-an-toan §4.2). Same test as
+# `vault_index.noi_chay()`: change one, change the other.
+NESTED = ("04_Portfolio", "05_Evasion")
 
 
 def norm_win(p: str) -> Path:
@@ -120,6 +130,41 @@ def modified_tracked(repo: Path) -> list[str]:
     if r.returncode != 0:
         return []
     return [ln.strip().replace("\\", "/") for ln in r.stdout.splitlines() if ln.strip()]
+
+
+def place(vault: Path) -> str:
+    """Where the vault root runs: 'main' (`.git` is a folder, or there is none), 'worktree'
+    (`.git` is a file and both nested checkouts are there) or 'worktree-missing'."""
+    if not (vault / ".git").is_file():
+        return "main"
+    return "worktree" if all((vault / d).is_dir() for d in NESTED) else "worktree-missing"
+
+
+def fix_text(vault: Path, key: str, index_repo_rel: str, rel_script: str) -> str:
+    """How to fix a stale index, by place (session-handoff-workflow step 5; vault-ops 0.11.0).
+
+    Main tree: both roots, `--build --include-fiction`. Worktree: root 1 only, `--build`, since
+    `--include-fiction` would rewrite the fiction index of the nested checkout; a nested
+    checkout is there to be read, so its own repository is changed in a worktree of its own.
+    """
+    where = place(vault)
+    add_cmd = f"git -C {key} add {index_repo_rel}" if key else f"git add {index_repo_rel}"
+    if where != "main" and key:
+        return (f"  `{key}` ở đây là checkout lồng của một worktree, để đọc (git-guard `git-an-toan` §4.2): "
+                f"sửa `{key}` trong worktree riêng của nó. Ở worktree này không thêm `--include-fiction`, "
+                "vì nó ghi đè index fiction của checkout lồng.")
+    head = ("  Cách sửa (chạy SAU CÙNG trước khi commit, từ gốc vault; lệnh theo nơi chạy, "
+            "session-handoff-workflow bước 5):\n")
+    if where == "main":
+        return head + f"    cây chính: python {rel_script} --build --include-fiction\n    {add_cmd}"
+    missing = ""
+    if where == "worktree-missing":
+        missing = ("    worktree thiếu checkout lồng 04_Portfolio/ hoặc 05_Evasion/: thêm cả hai trước "
+                   "(git-guard `git-an-toan` §4.2), nếu không index mất note của hai repo đó;\n")
+    return (head + missing
+            + f"    worktree: python {rel_script} --build   (không thêm --include-fiction: nó ghi đè index "
+              "fiction của checkout lồng)\n"
+            + f"    {add_cmd}")
 
 
 def repo_key(vault: Path, repo: Path) -> str | None:
@@ -188,13 +233,10 @@ def check_cmd(cmd: str, cwd: str) -> str | None:
         if not stale_here:
             continue
         rel_script = idx_script.relative_to(vault).as_posix()
-        add_cmd = f"git -C {key} add {index_repo_rel}" if key else f"git add {index_repo_rel}"
         return (
             f"CHẶN: không `git commit` khi index của repo này ({index_vault_rel}) đang CŨ so với note trên đĩa.\n"
             f"{detail}\n"
-            "  Cách sửa (chạy SAU CÙNG trước khi commit, từ gốc vault):\n"
-            f"    python {rel_script} --build --include-fiction\n"
-            f"    {add_cmd}"
+            + fix_text(vault, key, index_repo_rel, rel_script)
         )
     return None
 

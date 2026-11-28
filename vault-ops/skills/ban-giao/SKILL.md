@@ -1,6 +1,6 @@
 ---
 name: ban-giao
-description: "End-of-session handoff procedure: measure live vault state, update session-handoff.md and open-items-dashboard.md, rebuild the search index last, and verify all gates pass. Use at the end of a session or when user says 'bàn giao', 'kết thúc phiên', 'cập nhật handoff', or 'chốt phiên'."
+description: "End-of-session handoff procedure: measure live vault state, update session-handoff.md and open-items-dashboard.md, compare the auto-memory index with its topic files, rebuild the search index last with the command for the place, and verify all gates pass. Use at the end of a session or when user says 'bàn giao', 'kết thúc phiên', 'cập nhật handoff', or 'chốt phiên'."
 ---
 
 # `ban-giao` — End-of-Session Handoff Protocol
@@ -11,10 +11,11 @@ description: "End-of-session handoff procedure: measure live vault state, update
 - Target files:
   - `06_Station/01_Daily_Logs/session-handoff.md` (`[[session-handoff]]`)
   - `06_Station/02_Dashboards/open-items-dashboard.md` (`[[open-items-dashboard]]`)
+- **Project session** (the workflow's *Project session* row): steps 1–4 below are for System Sessions. A project session records its state in its project overview and `05_Management/viec-mo.md` (a portfolio project: `01_Origine/01_Identity/Portfolio_Plan/viec-mo-portfolio.md`), never in `session-handoff` or the dashboard, and then runs steps 5 and 6.
 
 ---
 
-## 2. Five-Step Handoff Sequence
+## 2. Six-Step Handoff Sequence
 
 1. **Read current handoff and dashboard files first (`[[CLAUDE]]` Invariant 4):**
    Read `06_Station/01_Daily_Logs/session-handoff.md` and `06_Station/02_Dashboards/open-items-dashboard.md` before making edits.
@@ -22,14 +23,26 @@ description: "End-of-session handoff procedure: measure live vault state, update
    - Mark completed items as resolved (with date and verification evidence).
    - Add any newly discovered **system** open items under the correct prefix (`KH-`, `HT-`, `TD-`/`AP-`).
    - **Project items never go on the dashboard or into `session-handoff`** (Aurel, 2026-11-23): Portfolio items go to `01_Origine/01_Identity/Portfolio_Plan/viec-mo-portfolio.md` (`PF-`); a story project's items go to `05_Management/viec-mo.md` inside that project (`TR-`, create the note if missing). They are read only when working on that project.
-3. **Rewrite `[[session-handoff]]` in full, never append (`06_Station/01_Daily_Logs/session-handoff.md`):**
-   - Record what was completed in the current session, which files were created/modified, measured gate statuses (`executed` / `inspected` / `assumed`), and the prioritized next steps.
+3. **Compare the auto-memory index with its topic files (`[[environment-recovery]]` §1.1, points 3 and 5; workflow step 3a):**
+   Read the index `MEMORY.md` of Claude Code's auto memory for this vault (the project's memory folder, outside the repository; `[[environment-recovery]]` §1.1 gives its path) and each topic file it lists. For each line, check that:
+   - its file exists, and every topic file in the folder has a line;
+   - its title and hook, and the file's `description`, still name the trap and the action that the body holds (a body modified after `MEMORY.md` is the first to read);
+   - the body names its vault home, or says "memory only" and why.
+
+   Keep two lists for step 4: the lines that lag behind their bodies, and the lessons that live only in memory (no vault home). Name each memory by its file name in a code span; memories live outside the vault, so never as a wikilink.
+4. **Rewrite `[[session-handoff]]` in full, never append (`06_Station/01_Daily_Logs/session-handoff.md`):**
+   - Record what was completed in the current session, which files were created/modified, measured gate statuses (`executed` / `inspected` / `assumed`), the two lists of step 3, and the prioritized next steps.
    - Preserve `last_updated: YYYY-MM-DD` and original line endings (`LF`/`CRLF`).
-4. **Rebuild the vault index LAST (after all `.md` edits are saved):**
-   ```bash
-   python 01_Origine/04_Tools/VaultTool/Core/vault_index.py --build --include-fiction
-   ```
-5. **Run final verification gates:**
+5. **Rebuild the vault index LAST (after all `.md` edits are saved), with the command for the place (workflow step 5):**
+   - In the main tree (`D:\AureLysn`), both roots:
+     ```bash
+     python 01_Origine/04_Tools/VaultTool/Core/vault_index.py --build --include-fiction
+     ```
+   - In a worktree with nested checkouts (`git-guard` `git-an-toan` §4.2), root 1 only; never add `--include-fiction`, which would rewrite the fiction index of the nested checkout:
+     ```bash
+     python 01_Origine/04_Tools/VaultTool/Core/vault_index.py --build
+     ```
+6. **Run final verification gates (threshold: `[[09-gates]]` §1.1):**
    ```bash
    python 01_Origine/04_Tools/VaultTool/Core/vault_doctor.py --include-fiction
    python 01_Origine/04_Tools/VaultTool/Core/vault_doctor.py --templates
