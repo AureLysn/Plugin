@@ -16,11 +16,11 @@ description: "Run the AureLysn Vault verification gate suite (vault_doctor, vaul
 ## 2. Gate Execution Sequence
 
 ### Step 1 — Rebuild or Verify the Two-Root Search Index
-When notes have been added, renamed, or edited, rebuild both index roots first:
+When notes have been added, renamed, or edited, rebuild the index first. In the main tree (`D:\AureLysn`), both roots:
 ```bash
 python 01_Origine/04_Tools/VaultTool/Core/vault_index.py --build --include-fiction
 ```
-**In an external worktree** (`D:\AureLysn-wt\<slug>`) the nested repositories `05_Evasion/` and `04_Portfolio/` are absent unless they are checked out there. Before committing notes, add both as detached checkouts (`git-guard` `git-an-toan` §4.2) and rebuild with `--build` alone, because `--include-fiction` would rewrite the fiction index of the nested checkout. `--check` then matches both roots and `vault_doctor` resolves the links into them (executed 2026-11-24). Without the checkouts, `--build` drops their notes from `vault-index.json`, `--check` reports drift and `vault_doctor` reports links into them as broken: count only errors in files the branch changed.
+**In a worktree** (either location of `git-guard` `git-an-toan` §4.1) the nested repositories `05_Evasion/` and `04_Portfolio/` are absent unless they are checked out there. Before committing notes, add both as detached checkouts (`git-an-toan` §4.2) and rebuild with `--build` alone, because `--include-fiction` would rewrite the fiction index of the nested checkout. `--check` then matches both roots and `vault_doctor` resolves the links into them (executed 2026-11-24). Without the checkouts, `--build` drops their notes from `vault-index.json`, `--check` reports drift and `vault_doctor` reports links into them as broken. Threshold: `[[09-gates]]` §1.1.
 
 To verify without writing:
 ```bash
@@ -52,5 +52,5 @@ python 01_Origine/04_Tools/VaultTool/Organization/asset_scan.py --check
 
 - `0` = Clean (`Pass`)
 - `1` = Non-blocking `Warning` (inspect to confirm no new warning was introduced)
-- `2` = Blocking `Error` (**STOP** — fix all errors and re-run before reporting completion; see `[[CLAUDE]]` §2)
+- `2` = Blocking `Error` (**STOP** — fix and re-run before reporting completion, see `[[CLAUDE]]` §2; the threshold, with its worktree row, is `[[09-gates]]` §1.1)
 - Label all reported counts as `executed` (`[[CLAUDE]]` Invariant 11) and include `- Used: kiem-tra-he-thong` in the handoff block.

@@ -4,6 +4,8 @@
 The fake vault mirrors the real layout: the vault root is one Git repository,
 `05_Evasion/` and `04_Portfolio/` are separate repositories nested inside it.
 The mock `vault_index.py --check` reports the indexes named in STALE.txt as stale.
+Cases 18-21 check the fix that the block message gives, by place (main tree, a linked
+worktree with or without its nested checkouts, a nested checkout of a worktree).
 """
 
 from __future__ import annotations
@@ -78,6 +80,10 @@ def run_raw(stdin: str, strict: bool) -> int:
 
 
 def run_hook(cmd: str, cwd: Path, tool: str = "Bash") -> int:
+    return run_hook_msg(cmd, cwd, tool)[0]
+
+
+def run_hook_msg(cmd: str, cwd: Path, tool: str = "Bash") -> tuple[int, str]:
     payload = json.dumps({
         "tool_name": tool,
         "cwd": str(cwd),
@@ -85,7 +91,21 @@ def run_hook(cmd: str, cwd: Path, tool: str = "Bash") -> int:
     })
     r = subprocess.run([sys.executable, str(HOOK)], input=payload,
                        capture_output=True, text=True, encoding="utf-8")
-    return r.returncode
+    return r.returncode, r.stderr
+
+
+def make_worktree(vault: Path, wt: Path, nested: tuple[str, ...]) -> Path:
+    """A linked worktree of the fake vault root holding the mock index script, with the nested
+    repositories named in `nested` as detached checkouts (git-an-toan §4.2)."""
+    subprocess.run(["git", "worktree", "add", "-q", "--detach", str(wt)], cwd=str(vault), check=True)
+    script_dir = wt / "01_Origine/04_Tools/VaultTool/Core"
+    script_dir.mkdir(parents=True, exist_ok=True)
+    for name in ("vault_index.py", "STALE.txt"):
+        shutil.copy2(vault / "01_Origine/04_Tools/VaultTool/Core" / name, script_dir / name)
+    for sub in nested:
+        subprocess.run(["git", "-C", str(vault / sub), "worktree", "add", "-q", "--detach", str(wt / sub)],
+                       check=True)
+    return wt
 
 
 def main() -> int:
@@ -167,6 +187,42 @@ def main() -> int:
         # 16-17. fail mode (G4)
         case("JSON hỏng, mặc định -> cho qua", run_raw("{khong phai json", False), 0)
         case("JSON hỏng, GIT_GUARD_STRICT=1 -> chặn", run_raw("{khong phai json", True), 2)
+
+        # 18-21. the fix in the block message depends on the place (0.11.0;
+        # session-handoff-workflow step 5). `ok` cases count as 1 == 1.
+        def ok(label: str, cond: bool) -> None:
+            case(label, int(cond), 1)
+
+        v = make_fake_vault(tmp / "c18", [ROOT_IDX])
+        stage(v, "note.md")
+        code, msg = run_hook_msg('git commit -m "x"', v)
+        ok("cây chính: chặn, cách sửa là --build --include-fiction rồi git add",
+           code == 2 and "cây chính: python 01_Origine/04_Tools/VaultTool/Core/vault_index.py --build --include-fiction" in msg
+           and f"git add {ROOT_IDX}" in msg)
+
+        v = make_fake_vault(tmp / "c19", [ROOT_IDX])
+        wt = make_worktree(v, tmp / "c19" / "wt", ("04_Portfolio", "05_Evasion"))
+        stage(wt, "note.md")
+        code, msg = run_hook_msg('git commit -m "x"', wt)
+        ok("worktree có checkout lồng: chặn, cách sửa là --build, không --include-fiction",
+           code == 2 and "worktree: python 01_Origine/04_Tools/VaultTool/Core/vault_index.py --build " in msg
+           and "--build --include-fiction" not in msg and f"git add {ROOT_IDX}" in msg)
+
+        v = make_fake_vault(tmp / "c20", [ROOT_IDX])
+        wt = make_worktree(v, tmp / "c20" / "wt", ("05_Evasion",))
+        stage(wt, "note.md")
+        code, msg = run_hook_msg('git commit -m "x"', wt)
+        ok("worktree thiếu checkout lồng: nhắc thêm cả hai trước, rồi --build",
+           code == 2 and "thiếu checkout lồng" in msg and "git-an-toan` §4.2" in msg
+           and "--build --include-fiction" not in msg)
+
+        v = make_fake_vault(tmp / "c21", [FIC_IDX])
+        wt = make_worktree(v, tmp / "c21" / "wt", ("04_Portfolio", "05_Evasion"))
+        stage(wt / "05_Evasion", "01_Oeuvre/note.md")
+        code, msg = run_hook_msg('git -C 05_Evasion commit -m "x"', wt)
+        ok("checkout lồng 05_Evasion trong worktree: chặn, sửa trong worktree riêng, không --include-fiction",
+           code == 2 and "checkout lồng" in msg and "worktree riêng" in msg
+           and "--build --include-fiction" not in msg)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
