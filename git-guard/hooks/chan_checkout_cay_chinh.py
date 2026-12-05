@@ -115,12 +115,18 @@ def check(cmd: str, cwd: str) -> str | None:
                     break
 
         if blocked:
+            # Absolute commands from `main`, as `git-an-toan` §4.1 gives them (0.10.0, wording only):
+            # the relative `../AureLysn-wt/<tên>` run from `05_Evasion/` made the worktree inside the vault.
             return (
                 "CHẶN: không đổi nhánh (`git checkout <nhánh>` / `git switch` / `gh pr checkout`)\n"
-                "  ngay trên cây chính của vault (`D:\\AureLysn`).\n"
+                "  ngay trên cây chính của vault (`D:\\AureLysn`, `05_Evasion`, `04_Portfolio`).\n"
                 "  Cây chính phải đứng ở `main` vì Obsidian và các phiên khác đang đọc trực tiếp.\n"
                 "  Cách đúng:\n"
-                "    - Làm nhánh riêng: dùng `git worktree add ../AureLysn-wt/<tên> -b <nhánh>`.\n"
+                "    - Làm nhánh riêng trong một worktree dưới `D:/AureLysn-wt/`, đường dẫn tuyệt đối,\n"
+                "      cắt từ `main` (`git-an-toan` §4.1):\n"
+                "        git -C D:/AureLysn worktree add D:/AureLysn-wt/<tên> -b <nhánh> main\n"
+                "        git -C D:/AureLysn/05_Evasion worktree add D:/AureLysn-wt/evasion-<tên> -b <nhánh> main\n"
+                "      (`04_Portfolio`: như dòng trên, tên bắt đầu bằng `portfolio-`).\n"
                 "    - Khôi phục 1 file trên cây chính: dùng `git checkout -- <đường-dẫn-file>` (có `--`)."
             )
     return None

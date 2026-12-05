@@ -8,7 +8,7 @@ description: "Push feature branches, open GitHub Pull Requests via gh CLI, verif
 ## 0. Where This Skill Applies
 
 - It needs a remote named `origin` and the `gh` CLI. Check first: `git remote -v`.
-- It applies to all six repositories (`git-an-toan` §1.3): the vault root, `05_Evasion/`, `04_Portfolio/`, `Atelier`, `AureLysnOS` and `AureLysn/Plugin`. `AureLysn/Plugin` has no main tree: its branch is made in a fresh clone at each plugin release (`[[_SYSTEMS-MOC]]` §4.3), so §3 steps 3–5 do not apply there. The clone, under `D:\AureLysn-wt\`, stays until the installed copy has been compared with the vault (§4.3 step 3 there); `git worktree list` does not show it, so the record of the release names its path. Deleting it then is a permanent deletion: it waits for Aurel's OK at the prompt of `chan_xoa_vinh_vien.py` (`git-an-toan` §2).
+- It applies to all six repositories (`git-an-toan` §1.3): the vault root, `05_Evasion/`, `04_Portfolio/`, `Atelier`, `AureLysnOS` and `AureLysn/Plugin`. `AureLysn/Plugin` has no main tree: its branch is made in a fresh clone at each plugin release (`[[_SYSTEMS-MOC]]` §4.3), so §3 steps 3–5 do not apply there. Its PR is merged in that clone or with `gh pr merge <PR-number> --repo AureLysn/Plugin`: a bare number run in `D:\AureLysn` names a PR of the root repository. The clone, under `D:\AureLysn-wt\`, stays until the installed copy has been compared with the vault (§4.3 step 3 there); `git worktree list` does not show it, so the record of the release names its path. Deleting it then is a permanent deletion: it waits for Aurel's OK at the prompt of `chan_xoa_vinh_vien.py` (`git-an-toan` §2).
 - Three of them are public. Before any push, §1 step 4 checks the remote and scans a push to a public one.
 - **When:** once, at the close of the session, after the gates pass (`git-an-toan` §1.4) — not after each commit. In the vault this is step 7 of `[[session-handoff-workflow]]`, after `vault-ops` `ban-giao`.
 - The `D:/AureLysn` lines in §3 are written for the root repository; for another repository, use its own main tree (`D:/AureLysn/05_Evasion`, `D:/AureLysn/04_Portfolio`, or the app folder).
@@ -70,7 +70,7 @@ description: "Push feature branches, open GitHub Pull Requests via gh CLI, verif
    ```bash
    gh pr view --json state,mergeable,statusCheckRollup
    ```
-2. Merge via `gh pr merge` (do **not** use `--admin` to bypass failing checks). A fix batch of `[[vault-audit-20261124]]` merges only on Aurel's OK of its PR: until that OK, the session stops after §2 (`[[session-handoff-workflow]]` step 7):
+2. Merge via `gh pr merge` (do **not** use `--admin` to bypass failing checks). A fix batch of `[[vault-audit-20261124]]` merges only on Aurel's OK of its PR: until that OK, the session stops after §2 (`[[session-handoff-workflow]]` step 7). Run it in the repository's own folder; for `AureLysn/Plugin`, see §0:
    ```bash
    gh pr merge <PR-number> --merge --delete-branch
    ```
@@ -90,7 +90,7 @@ description: "Push feature branches, open GitHub Pull Requests via gh CLI, verif
    git -C D:/AureLysn worktree remove <worktree-path>
    git -C D:/AureLysn worktree prune
    ```
-   A worktree that the desktop app made (`git-an-toan` §4.1) is not removed here: the app removes it with its session (`[[ai-tool-and-environment-quirks]]` §3, item 5). A nested checkout found in one is removed first, with the two commands above, `<worktree-path>` being the app's worktree.
+   A worktree that the desktop app made (`git-an-toan` §4.1) is not removed here: the app removes it with its session (`[[ai-tool-and-environment-quirks]]` §3, item 5). A nested checkout found in one is removed before its session is archived, with the first two commands of this step (`04_Portfolio`, then `05_Evasion`), `<worktree-path>` being the app's worktree.
 5. **Delete the merged branch, then sweep the gone ones** (G9 of `[[plugin-benchmark-git-system-20261123]]`). `--delete-branch` deletes the branch on GitHub, but the local branch and its remote-tracking ref can stay: on 2026-12-04 both did, after a merge run with `--repo` while the batch's worktree still held the branch (PR `AureLysn/Aurelysn#49`, executed). Once step 4 has removed the worktree:
    ```bash
    git -C D:/AureLysn branch -d <branch>
