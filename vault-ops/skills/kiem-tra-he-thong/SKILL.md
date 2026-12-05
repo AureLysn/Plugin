@@ -1,6 +1,6 @@
 ---
 name: kiem-tra-he-thong
-description: "Run the AureLysn Vault verification gate suite (vault_doctor, vault_index, claim_check, asset_scan) from D:\\AureLysn and interpret exit codes 0/1/2. Use when checking vault health ('kiểm tra hệ thống', 'chạy doctor', 'dựng lại index', 'kiểm tra cổng') or before committing."
+description: "Run the AureLysn Vault verification gate suite (vault_doctor, vault_index, claim_check, asset_scan) in the tree being checked (D:\\AureLysn, or before a commit there a worktree under D:\\AureLysn-wt) and interpret exit codes 0/1/2. Use when checking vault health ('kiểm tra hệ thống', 'chạy doctor', 'dựng lại index', 'kiểm tra cổng') or before committing."
 ---
 
 # `kiem-tra-he-thong` — Vault Verification Gate Suite
@@ -9,7 +9,7 @@ description: "Run the AureLysn Vault verification gate suite (vault_doctor, vaul
 
 - Authoritative specification: `[[09-gates]]`, `[[index-inclusion-rules]]`, `[[command-reference]]`.
 - This skill is the home of the vault's pre-commit gates: `git-guard` `nhanh-va-commit` §2 points here instead of repeating the commands.
-- Always execute commands from the vault root (`D:\AureLysn`). Never chain `cd <subfolder> && ...` and never pipe a gate into `tail`/`head` without `pipefail` (`chan_exit_sau_ong.py`).
+- Run each gate in the tree it is to check, from that tree's root: `D:\AureLysn`, or, before a commit there, the worktree under `D:\AureLysn-wt\` (Step 1). `vault_index.py`, `vault_doctor.py` and `claim_check.py` take their root from their own location (the first folder above them that holds `CLAUDE.md`), so `python 01_Origine/04_Tools/...` checks the tree the shell stands in, and a session's shell can return to its start folder between commands: put `cd <tree root> &&` in front of the command, or call the script by its full path. Never chain `cd <subfolder> && ...` and never pipe a gate into `tail`/`head` without `pipefail` (`chan_exit_sau_ong.py`).
 
 ---
 
@@ -20,7 +20,7 @@ When notes have been added, renamed, or edited, rebuild the index first. In the 
 ```bash
 python 01_Origine/04_Tools/VaultTool/Core/vault_index.py --build --include-fiction
 ```
-**In a worktree** (either location of `git-guard` `git-an-toan` §4.1) the nested repositories `05_Evasion/` and `04_Portfolio/` are absent unless they are checked out there. Before committing notes, add both as detached checkouts (`git-an-toan` §4.2) and rebuild with `--build` alone, because `--include-fiction` would rewrite the fiction index of the nested checkout. `--check` then matches both roots and `vault_doctor` resolves the links into them (executed 2026-11-24). Without the checkouts, `--build` drops their notes from `vault-index.json`, `--check` reports drift and `vault_doctor` reports links into them as broken. Threshold: `[[09-gates]]` §1.1.
+**In a worktree** the nested repositories `05_Evasion/` and `04_Portfolio/` are absent unless they are checked out there. Notes are committed only from a worktree under `D:\AureLysn-wt\` (`git-guard` `git-an-toan` §4.1; D2 of `[[vault-audit-20261124]]`, 2026-12-04). Here a note is any `.md` file, a plugin's included: in an app worktree (`.claude\worktrees\`), which holds no nested checkouts, a staged `.md` file makes the stale-index hook block the commit, and since 0.11.1 its message and that of `--check` say to move the work to `D:\AureLysn-wt\`, not to add the checkouts there. Before committing notes under `D:\AureLysn-wt\`, add both as detached checkouts (`git-an-toan` §4.2) and rebuild with `--build` alone, because `--include-fiction` would rewrite the fiction index of the nested checkout. `--check` then matches both roots and `vault_doctor` resolves the links into them (executed 2026-11-24). Without the checkouts, `--build` drops their notes from `vault-index.json`, `--check` reports drift and `vault_doctor` reports links into them as broken. Threshold: `[[09-gates]]` §1.1.
 
 To verify without writing:
 ```bash

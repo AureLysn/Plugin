@@ -21,7 +21,10 @@ git-guard (G4): then it blocks.
 The fix it prints depends on where the vault root runs (0.11.0; session-handoff-workflow step
 5): in the main tree `vault_index.py --build --include-fiction`; in a worktree `--build`
 alone, because `--include-fiction` would rewrite the fiction index of the nested checkout.
-`vault_index.py --check` words it the same way.
+`vault_index.py --check` words it the same way. Since 0.11.1 the line for a worktree without
+the nested checkouts names both places (D2 of vault-audit-20261124): they are added only to a
+worktree under D:/AureLysn-wt/, and an app worktree under .claude/worktrees/ commits no `.md`
+file; the work moves to D:/AureLysn-wt/. Only the wording changed, not the test of the place.
 
 Exit 0 = allow, 2 = block (stderr shown to Claude).
 """
@@ -159,8 +162,11 @@ def fix_text(vault: Path, key: str, index_repo_rel: str, rel_script: str) -> str
         return head + f"    cây chính: python {rel_script} --build --include-fiction\n    {add_cmd}"
     missing = ""
     if where == "worktree-missing":
-        missing = ("    worktree thiếu checkout lồng 04_Portfolio/ hoặc 05_Evasion/: thêm cả hai trước "
-                   "(git-guard `git-an-toan` §4.2), nếu không index mất note của hai repo đó;\n")
+        missing = ("    worktree thiếu checkout lồng 04_Portfolio/ hoặc 05_Evasion/: ở worktree dưới D:/AureLysn-wt/, "
+                   "thêm cả hai trước (git-guard `git-an-toan` §4.2), nếu không index mất note của hai repo đó;\n"
+                   "    ở worktree của app (.claude/worktrees/) thì không thêm, không commit file .md nào ở đó và bỏ "
+                   "qua hai lệnh dưới: chuyển việc sang một worktree dưới D:/AureLysn-wt/ (`git-an-toan` §4.1; "
+                   "D2 của vault-audit-20261124);\n")
     return (head + missing
             + f"    worktree: python {rel_script} --build   (không thêm --include-fiction: nó ghi đè index "
               "fiction của checkout lồng)\n"

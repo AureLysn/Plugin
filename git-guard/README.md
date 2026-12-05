@@ -8,10 +8,10 @@ General-purpose Git safety plugin for **all repositories** on Aurel's workstatio
 
 | Skill | Purpose |
 |---|---|
-| `git-an-toan` | Pre-flight Git inspection, the six repositories and their visibility (0.9.0), `.git/index.lock` checks, line-ending protection, worktree placement (`D:\AureLysn-wt\` or the desktop app's `.claude/worktrees/`, 0.9.0), and destructive-command prohibitions |
-| `nhanh-va-commit` | Branch naming (`loai/mo-ta-ngan`), explicit file staging (never `git add -A`), pre-commit gate execution when `CLAUDE.md` + `01_Origine/` exist, and `git diff --stat` line-ending verification |
-| `pr-va-merge` | For all six repositories, once at the close of a session (Aurel, 2026-11-14). A disclosure scan before a push to a public remote (0.9.0; Aurel, 2026-11-28), pushing feature branches, opening GitHub PRs via `gh`, inspecting CI checks, and merging safely without mutating the main working tree |
-| `git-cuu-ho` | Recovering from mid-session Git faults: stale `index.lock`, wrong-branch commits, CRLF/LF full-file diffs, merge conflicts, and `git reflog` recovery |
+| `git-an-toan` | Pre-flight Git inspection, the six repositories and their visibility (0.9.0), `.git/index.lock` checks, line-ending protection, worktree placement (`D:\AureLysn-wt\` or the desktop app's `.claude/worktrees/`, 0.9.0; since 0.10.0 a branch that commits notes works only under `D:\AureLysn-wt\`, D2 of the vault audit of 2026-11-24, the worktree command is absolute and starts from `main`, and the first commit in a worktree waits for a `rev-parse` and `check-ignore` check), and destructive-command prohibitions |
+| `nhanh-va-commit` | Branch naming (`loai/mo-ta-ngan`; since 0.10.0 the desktop app's `claude/<name>` branch is renamed by name before its first commit), explicit file staging (never `git add -A`), pre-commit gate execution when `CLAUDE.md` + `01_Origine/` exist, and `git diff --stat` line-ending verification |
+| `pr-va-merge` | For all six repositories, once at the close of a session (Aurel, 2026-11-14). A disclosure scan before a push to a public remote (0.9.0; Aurel, 2026-11-28), pushing feature branches, opening GitHub PRs via `gh`, inspecting CI checks, and merging safely without mutating the main working tree; a fix batch of the vault audit merges only on Aurel's OK of its PR (0.10.0); after the merge, the merged branch is deleted and the gone branches are swept with `git branch -d` only (0.10.0) |
+| `git-cuu-ho` | Recovering from mid-session Git faults: stale `index.lock`, wrong-branch commits, CRLF/LF full-file diffs, merge conflicts, and `git reflog` recovery; since 0.10.0 its Case 3 rebuilds the index with the command for the place (`--build` alone in a worktree with nested checkouts) |
 
 ---
 

@@ -7,14 +7,19 @@ description: "Branch naming (every repository works by branch and PR), explicit 
 
 ## 1. Branch Naming Convention
 
-**All repositories** (the vault root, `05_Evasion/`, `04_Portfolio/`, `Atelier`, `AureLysnOS`): no commit on `main`; every change is made on a branch and returns through a PR (`git-an-toan` §1.3, Aurel 2026-11-14).
+**All six repositories** (the vault root, `05_Evasion/`, `04_Portfolio/`, `Atelier`, `AureLysnOS` and `AureLysn/Plugin`): no commit on `main`; every change is made on a branch and returns through a PR (`git-an-toan` §1.3, Aurel 2026-11-14).
 
-When creating a branch (inside an external worktree for the three vault repositories, or directly in the app repositories):
+When creating a branch (in a worktree for the three vault repositories, under `D:\AureLysn-wt\` for a branch that will commit notes, `git-an-toan` §4.1; in the fresh clone for `AureLysn/Plugin`; directly in the app repositories):
 - Format: `<type>/<short-kebab-slug>`
   - `feat/<slug>` — new feature, project, or subsystem capability
   - `fix/<slug>` — bug fix, broken link repair, or gate fix
   - `docs/<slug>` — documentation, MOC, schema, or rule update
   - `chore/<slug>` — tooling, index rebuild, or storage maintenance
+- A branch that the Claude Code desktop app created with its worktree is named `claude/<name>` (`git-an-toan` §4.1). Rename it before its first commit, naming the old branch (AV-130 of `[[vault-audit-20261124]]`):
+  ```bash
+  git branch -m claude/<name> <type>/<slug>
+  ```
+  With the old name given, the command renames that branch only, from whatever tree it runs in; the one-argument form `git branch -m <type>/<slug>` renames the branch checked out where it runs, `main` in a main tree, and no hook stops it (executed 2026-12-04). An app worktree that is detached has no branch: create one there with `git switch -c <type>/<slug>`, which the hooks allow in a worktree and block in the three main trees. A `claude/<name>` branch that is already pushed or has a PR keeps its name: a local rename would leave the branch and its PR on GitHub under the old name. Whether a rename disturbs the app's own link to its session was not tested.
 
 ---
 
