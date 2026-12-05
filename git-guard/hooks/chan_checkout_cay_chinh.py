@@ -117,6 +117,7 @@ def check(cmd: str, cwd: str) -> str | None:
         if blocked:
             # Absolute commands from `main`, as `git-an-toan` §4.1 gives them (0.10.0, wording only):
             # the relative `../AureLysn-wt/<tên>` run from `05_Evasion/` made the worktree inside the vault.
+            # 2026-12-05: the full `04_Portfolio` command and the form for a branch that exists.
             return (
                 "CHẶN: không đổi nhánh (`git checkout <nhánh>` / `git switch` / `gh pr checkout`)\n"
                 "  ngay trên cây chính của vault (`D:\\AureLysn`, `05_Evasion`, `04_Portfolio`).\n"
@@ -126,7 +127,8 @@ def check(cmd: str, cwd: str) -> str | None:
                 "      cắt từ `main` (`git-an-toan` §4.1):\n"
                 "        git -C D:/AureLysn worktree add D:/AureLysn-wt/<tên> -b <nhánh> main\n"
                 "        git -C D:/AureLysn/05_Evasion worktree add D:/AureLysn-wt/evasion-<tên> -b <nhánh> main\n"
-                "      (`04_Portfolio`: như dòng trên, tên bắt đầu bằng `portfolio-`).\n"
+                "        git -C D:/AureLysn/04_Portfolio worktree add D:/AureLysn-wt/portfolio-<tên> -b <nhánh> main\n"
+                "      (nhánh đã có: bỏ `-b`, thay `<nhánh> main` bằng `<nhánh>`).\n"
                 "    - Khôi phục 1 file trên cây chính: dùng `git checkout -- <đường-dẫn-file>` (có `--`)."
             )
     return None

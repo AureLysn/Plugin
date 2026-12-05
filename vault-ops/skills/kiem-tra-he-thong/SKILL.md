@@ -1,6 +1,6 @@
 ---
 name: kiem-tra-he-thong
-description: "Run the AureLysn Vault verification gate suite (vault_doctor, vault_index, claim_check, asset_scan) in the tree being checked (D:\\AureLysn, or before a commit there a worktree under D:\\AureLysn-wt) and interpret exit codes 0/1/2. Use when checking vault health ('kiểm tra hệ thống', 'chạy doctor', 'dựng lại index', 'kiểm tra cổng') or before committing."
+description: "Run the AureLysn Vault verification gate suite (vault_doctor, vault_index, claim_check, asset_scan) in the tree being checked (D:\\AureLysn, or before a commit there the root repository's worktree under D:\\AureLysn-wt) and interpret exit codes 0/1/2. Use when checking vault health ('kiểm tra hệ thống', 'chạy doctor', 'dựng lại index', 'kiểm tra cổng') or before committing."
 ---
 
 # `kiem-tra-he-thong` — Vault Verification Gate Suite
@@ -9,7 +9,7 @@ description: "Run the AureLysn Vault verification gate suite (vault_doctor, vaul
 
 - Authoritative specification: `[[09-gates]]`, `[[index-inclusion-rules]]`, `[[command-reference]]`.
 - This skill is the home of the vault's pre-commit gates: `git-guard` `nhanh-va-commit` §2 points here instead of repeating the commands.
-- Run each gate in the tree it is to check, from that tree's root: `D:\AureLysn`, or, before a commit there, the worktree under `D:\AureLysn-wt\` (Step 1). `vault_index.py`, `vault_doctor.py` and `claim_check.py` take their root from their own location (the first folder above them that holds `CLAUDE.md`), so `python 01_Origine/04_Tools/...` checks the tree the shell stands in, and a session's shell can return to its start folder between commands: put `cd <tree root> &&` in front of the command, or call the script by its full path. Never chain `cd <subfolder> && ...` and never pipe a gate into `tail`/`head` without `pipefail` (`chan_exit_sau_ong.py`).
+- Run each gate in the tree it is to check, from that tree's root: `D:\AureLysn`, or, before a commit there, the root repository's worktree under `D:\AureLysn-wt\` (Step 1); a worktree of `05_Evasion/` or `04_Portfolio/` is no vault root, and its gates run from `D:\AureLysn` after the merge (`git-guard` `git-an-toan` §4.1). `vault_index.py`, `vault_doctor.py` and `claim_check.py` take their root from their own location (the first folder above them that holds `CLAUDE.md`), so `python 01_Origine/04_Tools/...` checks the tree the shell stands in, and a session's shell can return to its start folder between commands: put `cd <tree root> &&` in front of the command, or call the script by its full path. Never chain `cd <subfolder> && ...` and never pipe a gate into `tail`/`head` without `pipefail` (`chan_exit_sau_ong.py`).
 
 ---
 
