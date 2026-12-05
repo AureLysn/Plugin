@@ -25,7 +25,7 @@ git worktree list
    - The apps `Atelier` (`AureLysn/Atelier`, **private**) and `AureLysnOS` (`AureLysn/AurelysnOS`, **private**) are repositories of their own.
    - `AureLysn/Plugin` (**public**) has no folder of its own: each plugin release copies `01_Origine/03_Systems/Plugin/` into it from a fresh clone (`[[_SYSTEMS-MOC]]` §4.3).
 
-   The same rule holds in all six: no commit on `main`; work on a branch in a worktree (§4; for `AureLysn/Plugin`, in the fresh clone), open a PR and merge it (`pr-va-merge`), then pull `main` into the main tree. A push to one of the three public repositories publishes what it adds, so `pr-va-merge` §1 step 4 scans it first.
+   The same rule holds in all six: no commit on `main`; work on a branch in a worktree (§4; for `AureLysn/Plugin`, in the fresh clone), open a PR and merge it (`pr-va-merge`), then pull `main` into the main tree. A fix batch of `[[vault-audit-20261124]]` stops once its PR is open and merges only on Aurel's OK of that PR (`[[session-handoff-workflow]]` step 7). A push to one of the three public repositories publishes what it adds, so `pr-va-merge` §1 step 4 scans it first.
 4. **Push once, at the close of the session** (Aurel, 2026-11-14): commit while working, then push the branch and open the PR when the handoff is written and the gates have passed — not after each commit. The vault's full end-of-session order is in `[[session-handoff-workflow]]`. In `05_Evasion/`, close Nexus before committing `library.db`.
 
 ---
@@ -60,27 +60,33 @@ Never execute any of the following without Aurel's explicit confirmation in the 
 ## 4. Worktree Isolation (`git worktree`)
 
 This is how every change is made (§1.3). The main tree stays on `main`; the branch lives in a worktree:
-1. **Two locations are valid** (Aurel, 2026-11-28):
-   - `D:\AureLysn-wt\<branch-slug>`, outside the vault folder, for a worktree that a session creates itself. From the root repository:
+1. **Two locations; notes are committed from the first only** (Aurel, 2026-11-28; narrowed on 2026-12-04 by D2 of `[[vault-audit-20261124]]`):
+   - `D:\AureLysn-wt\<branch-slug>`, outside the vault folder, for a worktree that a session creates itself, and the only place for a branch that will commit notes (step 2). For the root repository:
      ```bash
-     git worktree add ../AureLysn-wt/<slug> -b <type>/<slug>
+     git -C D:/AureLysn worktree add D:/AureLysn-wt/<slug> -b <type>/<slug> main
      ```
-     From `05_Evasion/` or `04_Portfolio/` the same folder is two levels up; prefix the slug with the repository so the names do not collide:
+     The paths are absolute and the branch starts from `main`, so the command does the same from any folder, an app worktree included, whose own branch may lag behind `main`. For a branch that already exists, leave out `-b` and give the branch alone in place of `<type>/<slug> main`. For `05_Evasion/` or `04_Portfolio/`, prefix the slug with the repository so the names do not collide:
      ```bash
-     git -C D:/AureLysn/05_Evasion worktree add D:/AureLysn-wt/evasion-<slug> -b <type>/<slug>
+     git -C D:/AureLysn/05_Evasion worktree add D:/AureLysn-wt/evasion-<slug> -b <type>/<slug> main
+     git -C D:/AureLysn/04_Portfolio worktree add D:/AureLysn-wt/portfolio-<slug> -b <type>/<slug> main
      ```
      A worktree of `05_Evasion/` or `04_Portfolio/` is not inside a vault root, so the vault tools need `--root` (or `AURELYSN_VAULT`) there; the gates are run from `D:\AureLysn` after the merge is pulled.
-   - `D:\AureLysn\.claude\worktrees\<name>`, where the Claude Code desktop app creates a session's worktree of the root repository (step 3).
+   - `D:\AureLysn\.claude\worktrees\<name>`, where the Claude Code desktop app creates a session's worktree of the root repository (step 3). A session opened in `05_Evasion/` or `04_Portfolio/` gets its worktree in that repository's own `.claude\worktrees\`, which its `.gitignore` also ignores (one in `05_Evasion/` on 2026-12-04). The app may clean such a worktree up with everything in it, gitignored nested checkouts and their uncommitted files included (AV-173 of `[[vault-audit-20261124]]`), so it serves only work that commits no notes and never holds nested checkouts. Here a note is any `.md` file, a plugin's `SKILL.md` or `README.md` included: when one is staged, the stale-index hook of `vault-ops` checks the index, which fails in a worktree without the nested checkouts, and blocks the commit (executed 2026-12-04); since `vault-ops` 0.11.1 its message says not to add them in an app worktree. That message starts with what the worktree's own `vault_index.py --check` prints, and in an app worktree cut from a `main` older than that wording those first lines still say to add them: follow the hook's own lines after them. A session that starts there and has notes to commit makes a worktree of its own under `D:\AureLysn-wt\` (the command above, then step 2) before its first edit, and edits and commits there. Edits already made in the app worktree move as a patch: there, `git add -N <new files>` and `git diff HEAD --output=<patch> -- <paths>`, with the patch kept in the task's folder under `D:\AureLysn-wt\` (`[[ai-tool-and-environment-quirks]]` §5); `--output` writes the patch as Git makes it from any shell, where a PowerShell `>` would re-encode it and break Vietnamese text. In the new worktree, `git apply --3way <patch>`, which stages what it applies and keeps what `main` has changed since. Where both changed the same lines it exits 1 and leaves conflict markers, `main`'s side first, in a file marked unmerged: resolve them before the commit (both cases tried on a scratch repository on 2026-12-04, and `--output` with Vietnamese text on 2026-12-05).
 
    Neither location bloats the zip snapshots or the vault's file scans: the first is outside the vault folder; for the second, `snapshot.ps1` leaves out `.claude\worktrees`, `.vaultignore` lists `.claude/`, and a tool that walks the disk itself must skip it (`[[ai-tool-and-environment-quirks]]` §3, item 5).
-2. **A branch that will commit notes** also needs the two nested repositories inside its worktree (`<worktree>`, in either location), as detached checkouts. The stale-index hook of `vault-ops` rebuilds the index from disk at commit, and without them the notes of `04_Portfolio/` and `05_Evasion/` look deleted (`[[plugin-benchmark-20261124]]` V9):
+2. **A branch that will commit notes** also needs the two nested repositories inside its worktree (`<worktree>`, under `D:\AureLysn-wt\`: step 1), as detached checkouts. The stale-index hook of `vault-ops` rebuilds the index from disk at commit, and without them the notes of `04_Portfolio/` and `05_Evasion/` look deleted (`[[plugin-benchmark-20261124]]` V9):
    ```bash
    git -C D:/AureLysn/04_Portfolio worktree add --detach <worktree>/04_Portfolio
    git -C D:/AureLysn/05_Evasion worktree add --detach <worktree>/05_Evasion
    ```
    They are there to be read: change those two repositories in a worktree of their own (step 1), and rebuild the index without `--include-fiction`, which would rewrite the fiction index of the nested checkout. Remove both before the outer worktree (`pr-va-merge` §3).
-3. In a worktree that the Claude Code desktop app created inside `.claude/worktrees/<name>`, verify that `.gitignore` and `.vaultignore` list `.claude/` (both did on 2026-11-28) before the first commit.
-4. After the branch is merged into `main` by its PR (`pr-va-merge`), remove the worktree and delete the merged branch.
+3. **Before the first commit in a worktree, check where you are with commands, not by reading files** (G10 of `[[plugin-benchmark-git-system-20261123]]`):
+   ```bash
+   git rev-parse --path-format=absolute --show-toplevel --git-dir --git-common-dir
+   git -C <main tree> check-ignore -v .claude/worktrees
+   ```
+   The first command prints the top folder of the tree, then two paths: the same folder in a main tree, from any of its subfolders (`D:/AureLysn/.git`), where nothing is committed (§1.3), and two different ones in a linked worktree (`D:/AureLysn/.git/worktrees/<name>` and `D:/AureLysn/.git`). The last path names the repository: `D:/AureLysn/.git` for the root, `D:/AureLysn/05_Evasion/.git` or `D:/AureLysn/04_Portfolio/.git` for a nested one. A linked worktree whose top folder is under `D:/AureLysn-wt/` is one that a session made; one under `.claude/worktrees/` is an app worktree, where no notes are committed (step 1). The fresh clone of `AureLysn/Plugin` under `D:/AureLysn-wt/` (§1.3) is no worktree: like a main tree it prints its own `.git` twice, and it is the one such tree where a branch is committed. Run the second command in the main tree of that repository (`D:/AureLysn`, `D:/AureLysn/05_Evasion` or `D:/AureLysn/04_Portfolio`): it must exit 0 and name that repository's `.gitignore` line `.claude/` (lines 16, 7 and 3), so the repository does not track the worktrees that the Claude Code desktop app creates inside its `.claude/worktrees/<name>` (both commands executed 2026-12-04). `.vaultignore` lists `.claude/` too, which no Git command checks: read it. In an app worktree, give the app's `claude/<name>` branch a name of the vault's form before the first commit (`nhanh-va-commit` §1).
+4. After the branch is merged into `main` by its PR (`pr-va-merge`), remove the worktree and delete the merged branch (`pr-va-merge` §3 steps 4–5).
 
 ---
 

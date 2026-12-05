@@ -43,11 +43,12 @@ description: "Diagnose and recover from Git faults without losing work: stale in
 ## Case 3 — Merge Conflict on Generated Index Files (`vault-index.json`)
 
 **Symptom:** Merging `main` conflicts on `01_Origine/05_Meta/Index/vault-index.json` or `index.json`.
-- **Never** resolve JSON index conflicts by hand. Accept either side, then rebuild deterministically from the merged notes:
+- **Never** resolve JSON index conflicts by hand. Accept either side, then rebuild deterministically from the merged notes, with the command for the place (`[[session-handoff-workflow]]` step 5). In a worktree with nested checkouts (`git-an-toan` §4.2), where a merge of `main` into a branch happens, rebuild root 1 alone and never add `--include-fiction`, which would rewrite the fiction index of the nested checkout:
   ```bash
-  python 01_Origine/04_Tools/VaultTool/Core/vault_index.py --build --include-fiction
+  python 01_Origine/04_Tools/VaultTool/Core/vault_index.py --build
   git add 01_Origine/05_Meta/Index/vault-index.json
   ```
+  In the main tree (`D:\AureLysn`) the same rebuild covers both roots: `vault_index.py --build --include-fiction`.
 
 ---
 
