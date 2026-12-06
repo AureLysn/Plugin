@@ -38,7 +38,7 @@ description: "End-of-session handoff procedure: measure live vault state, update
      ```bash
      python 01_Origine/04_Tools/VaultTool/Core/vault_index.py --build --include-fiction
      ```
-   - In a worktree with nested checkouts (`git-guard` `git-an-toan` §4.2), root 1 only; never add `--include-fiction`, which would rewrite the fiction index of the nested checkout:
+   - In a worktree, with or without the nested checkouts of `git-guard` `git-an-toan` §4.2, root 1 only; never add `--include-fiction`, which would rewrite the fiction index of a nested checkout (without them the index keeps their committed rows, since 0.12.0):
      ```bash
      python 01_Origine/04_Tools/VaultTool/Core/vault_index.py --build
      ```

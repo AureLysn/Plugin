@@ -26,6 +26,13 @@ the nested checkouts names both places (D2 of vault-audit-20261124): they are ad
 worktree under D:/AureLysn-wt/, and an app worktree under .claude/worktrees/ commits no `.md`
 file; the work moves to D:/AureLysn-wt/. Only the wording changed, not the test of the place.
 
+Since 0.12.0 (2026-12-06, D2 (c) of vault-audit-20261124, AV-173) `vault_index.py` keeps the
+committed rows of a nested checkout that is absent, so `--check` passes in a worktree without
+the nested checkouts and the fix no longer says to add them. Until then the stale check was what
+stopped a `.md` commit in an app worktree; D2 (a) still holds, so that block is now explicit
+(`app_worktree`): a commit of the vault root with a `.md` file staged, run in a worktree under
+`.claude/worktrees/`, is blocked whatever the index says.
+
 Exit 0 = allow, 2 = block (stderr shown to Claude).
 """
 
@@ -143,6 +150,13 @@ def place(vault: Path) -> str:
     return "worktree" if all((vault / d).is_dir() for d in NESTED) else "worktree-missing"
 
 
+def app_worktree(vault: Path) -> bool:
+    """True when the vault root runs in an app worktree (`.claude/worktrees/<name>`), where D2 (a)
+    of vault-audit-20261124 commits no `.md` file (git-guard `git-an-toan` §4.1)."""
+    parts = [x.lower() for x in vault.as_posix().split("/")]
+    return any(a == ".claude" and b == "worktrees" for a, b in zip(parts, parts[1:]))
+
+
 def fix_text(vault: Path, key: str, index_repo_rel: str, rel_script: str) -> str:
     """How to fix a stale index, by place (session-handoff-workflow step 5; vault-ops 0.11.0).
 
@@ -162,11 +176,8 @@ def fix_text(vault: Path, key: str, index_repo_rel: str, rel_script: str) -> str
         return head + f"    cây chính: python {rel_script} --build --include-fiction\n    {add_cmd}"
     missing = ""
     if where == "worktree-missing":
-        missing = ("    worktree thiếu checkout lồng 04_Portfolio/ hoặc 05_Evasion/: ở worktree dưới D:/AureLysn-wt/, "
-                   "thêm cả hai trước (git-guard `git-an-toan` §4.2), nếu không index mất note của hai repo đó;\n"
-                   "    ở worktree của app (.claude/worktrees/) thì không thêm, không commit file .md nào ở đó và bỏ "
-                   "qua hai lệnh dưới: chuyển việc sang một worktree dưới D:/AureLysn-wt/ (`git-an-toan` §4.1; "
-                   "D2 của vault-audit-20261124);\n")
+        missing = ("    worktree thiếu checkout lồng 04_Portfolio/ hoặc 05_Evasion/: không cần thêm, index giữ "
+                   "nguyên dòng của chúng từ file đã commit (D2 (c) của vault-audit-20261124);\n")
     return (head + missing
             + f"    worktree: python {rel_script} --build   (không thêm --include-fiction: nó ghi đè index "
               "fiction của checkout lồng)\n"
@@ -224,6 +235,10 @@ def check_cmd(cmd: str, cwd: str) -> str | None:
         has_idx = index_repo_rel in files
         if not (has_md or has_idx):
             continue
+        if key == "" and has_md and app_worktree(vault):
+            return ("CHẶN: không commit file .md của gốc vault từ worktree của app (.claude/worktrees/).\n"
+                    "  Note chỉ commit từ một worktree dưới D:/AureLysn-wt/ (git-guard `git-an-toan` §4.1; "
+                    "D2 (a) của vault-audit-20261124): chuyển việc sang đó.")
 
         r = subprocess.run(
             [sys.executable, str(idx_script), "--check"],

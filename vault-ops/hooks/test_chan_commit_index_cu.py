@@ -5,7 +5,8 @@ The fake vault mirrors the real layout: the vault root is one Git repository,
 `05_Evasion/` and `04_Portfolio/` are separate repositories nested inside it.
 The mock `vault_index.py --check` reports the indexes named in STALE.txt as stale.
 Cases 18-21 check the fix that the block message gives, by place (main tree, a linked
-worktree with or without its nested checkouts, a nested checkout of a worktree).
+worktree with or without its nested checkouts, a nested checkout of a worktree). Cases 22-24
+check the explicit app-worktree block of D2 (a) (0.12.0).
 """
 
 from __future__ import annotations
@@ -212,8 +213,8 @@ def main() -> int:
         wt = make_worktree(v, tmp / "c20" / "wt", ("05_Evasion",))
         stage(wt, "note.md")
         code, msg = run_hook_msg('git commit -m "x"', wt)
-        ok("worktree thiếu checkout lồng: nhắc thêm cả hai trước, rồi --build",
-           code == 2 and "thiếu checkout lồng" in msg and "git-an-toan` §4.2" in msg
+        ok("worktree thiếu checkout lồng: không bảo thêm (D2 (c)), rồi --build",
+           code == 2 and "thiếu checkout lồng" in msg and "không cần thêm" in msg
            and "--build --include-fiction" not in msg)
 
         v = make_fake_vault(tmp / "c21", [FIC_IDX])
@@ -223,6 +224,23 @@ def main() -> int:
         ok("checkout lồng 05_Evasion trong worktree: chặn, sửa trong worktree riêng, không --include-fiction",
            code == 2 and "checkout lồng" in msg and "worktree riêng" in msg
            and "--build --include-fiction" not in msg)
+
+        # 22-24. D2 (a) explicit since 0.12.0: a .md commit of the vault root in an app worktree
+        # (.claude/worktrees/) is blocked even when the index is fresh.
+        v = make_fake_vault(tmp / "c22", [])
+        wt = make_worktree(v, v / ".claude" / "worktrees" / "x", ())
+        stage(wt, "note.md")
+        code, msg = run_hook_msg('git commit -m "x"', wt)
+        ok("worktree của app, .md staged, index khớp: chặn (D2 (a))",
+           code == 2 and "D:/AureLysn-wt/" in msg and "§4.1" in msg)
+        v = make_fake_vault(tmp / "c23", [])
+        wt = make_worktree(v, v / ".claude" / "worktrees" / "y", ())
+        stage(wt, "tool.py")
+        case("worktree của app, chỉ .py: cho qua", run_hook('git commit -m "x"', wt), 0)
+        v = make_fake_vault(tmp / "c24", [])
+        wt = make_worktree(v, tmp / "c24" / "wt", ())
+        stage(wt, "note.md")
+        case("worktree ngoài .claude/worktrees/, index khớp: cho qua", run_hook('git commit -m "x"', wt), 0)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
