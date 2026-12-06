@@ -7,6 +7,7 @@ description: "Register primary source files kept in the stores personal-bulk or 
 
 ## 1. Preconditions & Rules
 
+- **Web novel sites:** read one chapter at a time with a pause between pages; never fetch many chapters in a row (`shared/working-standard.md` §3, `[[reading-ledger-rule]]`; the block falls on Aurel's IP).
 - Read `shared/vault-config.md`, `[[11-asset-index]]`, `[[index-inclusion-rules]]` §2, and `[[reading-ledger-rule]]`.
 - **Hard Rule:** Raw uncurated dumps (`.txt`, `.epub`, `.html`, `.pdf`) live in the store `personal-bulk` (cards in `02_Storage/01_Personal_Archive/`) or the store `library` (cards in `02_Storage/05_Library/`) — **never** inside the Git-tracked vault tree (`05_Evasion/01_Oeuvre/`).
 

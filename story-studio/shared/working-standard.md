@@ -27,7 +27,7 @@ Mandatory operating rules for every skill and subagent in **`story-studio`**.
    ```
 2. **Distinguish `planned` from `occurred` (`[[CLAUDE]]` Invariant 7):**
    - Outlines (`type: chapter_plan`, `status: planned`) and draft chapters (`status: draft`) are **not** canon history.
-   - Only events from chapters with `status: final` (`status: occurred`) update character state or pay off hooks (`[[07-state]]`).
+   - Only events from committed chapters (`state_committed: true`, or `status: final`; their events `status: occurred`) update character state or pay off hooks (`[[07-state]]` §6). `final` is kept for a story Aurel declares complete; a chapter's `revision_stage` (`ai_draft` → `read` → `rough_edited` → `retouched`, raised only by Aurel) says how far the prose has come, not whether it is story history (§5).
 
 ---
 
@@ -46,7 +46,7 @@ When extracting entities, tropes, or canon from a multi-chapter source:
    - Run `plan_gate.py --project <CODE>` before outlining (the earlier stages are in place), complete the `chapter_plan` (`type: chapter_plan`), dispatch `xuong-kiem` (`review-plan`), and **wait for Aurel to approve the outline** before writing chapter prose (`write-chapter`).
 2. **Gate 2 — Pre-Finalization (`chapter_gate.py` + `xuong-kiem` + Aurel Sign-off):**
    - Run `chapter_gate.py <chapter.md>` (it measures style targets, banned phrases and broken output, repeats with `--corpus`, and runs `style_metrics`, `ai_tells_check` and `pov_leak_check`), and dispatch `xuong-kiem` (`check-continuity`, `check-style`). The main session checks the returned findings (§5) and writes them and the fixes into `ch<NN>-review.md` beside the chapter; `state_apply.py` refuses to apply without it.
-   - Promote `status: draft` → `status: final` and apply `state_apply.py` **only** after Aurel approves the chapter and the gates pass: `exit 0`, or `exit 1` with every named line read, recorded and approved as `[[09-gates]]` §2 (Seam 2) says.
+   - Apply `state_apply.py` (which marks the chapter `state_committed: true`; `status` stays) **only** after Aurel approves the chapter and the gates pass: `exit 0`, or `exit 1` with every named line read, recorded and approved as `[[09-gates]]` §2 (Seam 2) says.
 3. **One exception to "Aurel approves" (Aurel, 2026-10-25), inside a queue only:** when a project's queue has `config.auto_approve` on, `giao_viec.py auto` may approve the plan stop and the commit stop of a chapter by itself — only if the review step recorded its count of serious findings, the fix step left 0 of them, and the measured gate passed (`plan_gate` for the plan; for the commit, `chapter_gate.py` run again at that moment with exit `0` and nothing of it waived, `min_length` included, and a `state_apply` dry run that names no missing note and touches no secret). The recorded basis gives these numbers. Every such approval is listed for Aurel to look at afterwards (`seen`). The arc gate, and anything outside a queue, always waits for Aurel.
 
 ---

@@ -7,6 +7,7 @@ description: "Analyze the exact point where an unfinished source story stopped: 
 
 ## 1. Preconditions & Workflow
 
+- **Web novel sites:** read one chapter at a time with a pause between pages; never fetch many chapters in a row (`shared/working-standard.md` §3, `[[reading-ledger-rule]]`; the block falls on Aurel's IP).
 - Authoritative workflow: `[[drop-point-analysis-workflow]]` (`01_Origine/04_Tools/Workflows/canon-check/drop-point-analysis-workflow.md`), `[[07-state]]`, `[[setup-and-payoff]]`.
 - Require that at least the final `3–5` source chapters before the hiatus/drop point have been read in full (`inspected`) and recorded in the reading ledger, which is the coverage section of the source note in `01_Project-canon/sources/`.
 
@@ -26,5 +27,6 @@ description: "Analyze the exact point where an unfinished source story stopped: 
    - Verify the `known_by`, `suspected_by` and `unknown_to` lists reflect who knows what **at the exact drop point** (distinguishing `occurred` canon from author's future spoilers in comments — `[[CLAUDE]]` Invariant 7).
 4. **Synthesize `<Project>/00_Overview/drop-point.md`** (the name all 14 projects use and `plan_gate.py` looks for)**:**
    - Group open threads into **Immediate (Next `1–3` Chapters)**, **Mid-Arc**, and **Endgame**, and list any open questions (`type: question`, `status: unresolved`) requiring Aurel's decision.
+   - Add an **Off-screen** section: characters, events and information the source mentions but never shows on-page (who, what, the chapter that mentions it, what is unknown). Each row also goes to the Off-screen sections of the project's [[Story-Map]] and [[Character-Map]] where the project keeps them (`03_Development/maps/`, `[[story-pipeline]]` step 6).
 5. **Run `vault_index.py --build --include-fiction` and `vault_doctor.py --include-fiction`.**
 - Include `- Used: analyze-drop-point` in the handoff block.

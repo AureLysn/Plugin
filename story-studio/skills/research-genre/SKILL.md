@@ -7,6 +7,8 @@ description: "Research recurring fandom tropes or broader genre conventions and 
 
 ## 1. Two Levels of Trope Maps
 
+- **Web novel sites:** read one chapter at a time with a pause between pages; never fetch many chapters in a row (`shared/working-standard.md` §3, `[[reading-ledger-rule]]`; the block falls on Aurel's IP).
+
 This skill builds **shared maps**, not project-specific choices (`analyze-tropes` maps where a project sits on a map):
 
 | Map Type | Scope & Contents | Authoritative Location |
