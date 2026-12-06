@@ -1,13 +1,13 @@
 ---
 name: finalize-chapter
-description: "Promote a chapter from draft to final (status: final) after Gate 2 passes and Aurel approves, generate and apply state deltas via state_apply.py, and update the search index. Use when accepting a finished chapter ('chốt chương', 'finalize-chapter', 'commit state', 'cập nhật trạng thái sau chương')."
+description: "Commit a chapter's state after Gate 2 passes and Aurel approves: generate and apply its state delta via state_apply.py, mark it state_committed: true, and update the search index; also declare a whole story complete (status: final on every chapter). Use when accepting a finished chapter ('chốt chương', 'finalize-chapter', 'commit state', 'cập nhật trạng thái sau chương')."
 ---
 
 # `finalize-chapter` — Chapter Finalization & World State Commit
 
 > **Core Law (`[[07-state]]` & `[[09-gates]]`):**
 > *Never update character states or pay off narrative hooks while a chapter is in draft.*
-> State mutation occurs **only** when a chapter is promoted to `status: final` with explicit sign-off from Aurel.
+> State mutation occurs **only** when a chapter commits its state (`state_committed: true`, `[[07-state]]` §6) with explicit sign-off from Aurel. `status: final` is kept for a story Aurel declares complete (§3 below).
 > The authoritative sequence is `[[07-state]]` §3; the steps below carry it out and must not contradict it.
 
 ---
@@ -40,10 +40,8 @@ description: "Promote a chapter from draft to final (status: final) after Gate 2
    ```bash
    python 01_Origine/04_Tools/VaultTool/Tracking/state_apply.py <path-to-chNN-delta.yaml> --apply --yes
    ```
-4. **Update Chapter Frontmatter:**
-   Update `ch<NN>-chapter.md` frontmatter:
-   - `status: final`
-   - `last_updated: YYYY-MM-DD`
+4. **Check the Commit Mark:**
+   `state_apply --apply` writes `state_committed: true`, `state_committed_at: YYYY-MM-DD` and `last_updated` into the chapter named by the delta's `chapter:` (it prints the path). If it could not find the chapter note, write them by hand. If it says the delta was only partly applied (a note not found, an entry it could not write), do not mark the chapter: fix and apply the rest first (`[[07-state]]` §6). Leave `status` as it is (`draft` or `review`), and do not raise `revision_stage`: only Aurel does (`[[07-state]]` §5–§6).
 5. **Create Chapter Summary:**
    Create `<Project>/04_Manuscript/chapters/<arc>/ch<NN>/ch<NN>-tong-ket.md` (the name the 25 existing chapter summaries carry) from `01_Origine/04_Tools/Templates/writing/Chapter-Summary-Note.md`.
 6. **Rebuild Index & Run Gates:**
@@ -53,3 +51,12 @@ description: "Promote a chapter from draft to final (status: final) after Gate 2
    python 01_Origine/04_Tools/VaultTool/Reporting/project_table.py
    ```
 - Include `- Used: finalize-chapter` in the handoff block.
+
+---
+
+## 3. Declaring a Story Complete (`status: final`)
+
+Only on Aurel's word that the whole story is finished (`[[07-state]]` §6, decision D-c):
+1. List the chapters of the project; every one must be committed (`state_committed: true`, or already `final`). Stop and name any that is not.
+2. Set `status: final` and `last_updated` on each chapter, and `status: completed` on the arcs and the project note.
+3. Run `vault_index.py --build --include-fiction` and `vault_doctor.py --include-fiction`.

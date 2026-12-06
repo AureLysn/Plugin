@@ -7,6 +7,8 @@ description: "Three-model chapter pipeline chosen by Aurel (2026-11-15): Claude 
 
 Decision: Aurel 2026-11-15, *"claude lên kế hoạch deepseek viết chính, gpt kiểm tra và claude kiểm tra lại lần cuối"*. First run: CLS arc 1 v6, ch1–ch4. The project record of the decision is `05_Evasion/01_Oeuvre/Studio/Original/CLS_crossover-va-lenh-su/01_Project-canon/sources/user-input/20261115-quy-trinh-ba-model.md`.
 
+**Writer under trial (`HT-062`, D-b, 2026-12-05):** Aurel's decision of 2026-12-05 keeps this pipeline as one option while Claude and Gemini are tried as the writer on one chapter plan (`[[story-pipeline]]` §4, `[[13-agent-routing]]` §6). Until the trial ends and a `decision` note records it, the roles above stand. The drafts carry `version` and `revision_stage` (`[[07-state]]` §5); only Aurel raises `revision_stage` above `ai_draft`.
+
 ## 1. Roles and gates
 
 | Step | Who | Output | Gate |
@@ -16,28 +18,28 @@ Decision: Aurel 2026-11-15, *"claude lên kế hoạch deepseek viết chính, g
 | 3. First check | **Claude** | edited draft + error table | `chapter_gate`, length floor, read against hard rules |
 | 4. Review | **GPT** | beta-reader report | — |
 | 5. Final check | **Claude** | applies only the points it verified true; logs the rest as "not followed" with the rule that overrides | `chapter_gate`, `vault_doctor` |
-| 6. Approve | **Aurel** | — | draft stays `status: draft` until Aurel approves; `final` chapters are never overwritten |
+| 6. Approve | **Aurel** | — | draft stays `status: draft` until Aurel approves; committed chapters (`state_committed: true` or `final`, `[[07-state]]` §6) are never overwritten in place: a revision of one follows `[[07-state]]` §4 |
 
 Claude never pastes a model's claim about canon as fact: everything from DeepSeek or GPT is `[DS]` / `[GPT]` and canon claims are `[cần tra]` until checked against game text or the project's canon notes.
 
 ## 2. Files (one folder per rewrite pass)
 
 `<Project>/04_Manuscript/chapters/<arc>/chNN/rewrite-<YYYYMMDD>/`:
-- `chNN-vX-the-canh.md` (`type: scene`) — block table: block id, who writes it (DeepSeek / Claude adapts from the old final), content, what the block must achieve; voices; bans (secrets in `forbidden_secrets:`; the gate reads them from the card of the same version, `chNN-vX`, for the whole draft; cards of other versions in the folder are named and left out).
-- `chNN-vX-nhap.md` (`type: chapter`, `status: draft`, `pov`, and `scene_povs` when there are several POVs with break lines between them) — the assembled draft; `source.ref` names the chat URL.
+- `chNN-vX-the-canh.md` (`type: scene`) — block table: block id, who writes it (DeepSeek / Claude adapts from the old committed text), content, what the block must achieve; voices; bans (secrets in `forbidden_secrets:`; the gate reads them from the card of the same version, `chNN-vX`, for the whole draft; cards of other versions in the folder are named and left out).
+- `chNN-vX-nhap.md` (`type: chapter`, `status: draft`, `version: chNN-vX.0` (a round of edits on the same draft raises the minor: `chNN-vX.1`), `revision_stage: ai_draft`, `pov`, and `scene_povs` when there are several POVs with break lines between them) — the assembled draft; `source.ref` names the chat URL.
 - `chNN-vX-kiem.md` (`type: note`) — block-by-author table, error table (DS text → fix), GPT points with Claude's verdict (the two tables of `finding_check.py --md`), numbers.
 
 Arc-level planning and GPT reports go in `<Project>/03_Development/arcs/rewrite-<YYYYMMDD>/`. Aurel's answers go verbatim into `01_Project-canon/sources/user-input/`.
 
 ## 3. Step by step
 
-1. **Plan (Claude).** Read the approved outline, the previous chapter's end, `02_Story_Bible/style/hard-rules.md` and `ai-tells.md`. Write the scene card. Mark which blocks DeepSeek writes and which canon blocks Claude adapts from the old `final` text (adapt, do not retype from memory).
+1. **Plan (Claude).** Read the approved outline, the previous chapter's end, `02_Story_Bible/style/hard-rules.md` and `ai-tells.md`. Write the scene card. Mark which blocks DeepSeek writes and which canon blocks Claude adapts from the old committed text (adapt, do not retype from memory).
 2. **Brief DeepSeek.** One running chat per **two chapters** (a chat holding five chapters failed with "Check network and retry" on almost every message — PPCT arc 5). A new chat starts with the project setup (pairing, format header, rules) before the first brief. Ask for each chapter in two or three turns (blocks A–B, then the rest), never a whole chapter in one turn: answers get cut off. The brief carries: target language and length per block; labelled blocks (`【B】`, `【D】`…) so they can be spliced; the exact sentence the block follows and precedes; appearance lines copied from the vault (DeepSeek invents appearances otherwise); the bans (punctuation, banned words from `ai-tells.md`, secrets, what the room may and may not know). DeepThink on; Search on only for canon research. Every brief also carries:
    - `思考简短，不要数字数` — DeepThink otherwise counts characters in its reasoning until the turn runs out.
    - **No sample dialogue lines.** DeepSeek copies example lines verbatim into the prose (PPCT ch39). Describe what a line must do, not its words; give exact words only for lines the plan fixes.
    - **Metaphors spelled out.** "Four pieces" became four burnt fragments laid on the floor (PPCT ch38): say "four clues, not objects".
    - The weather and the day markers of the branch (e.g. "rain and frost, no snow"); characters must not say day numbers or "chapter N".
-   - The branch's own earlier wording, not the `final` text, when a rewrite runs as a parallel branch: each chapter depends on the previous **branch** chapter, and the scene card keeps a "branch adjustments" table.
+   - The branch's own earlier wording, not the committed text, when a rewrite runs as a parallel branch: each chapter depends on the previous **branch** chapter, and the scene card keeps a "branch adjustments" table.
 3. **First check (Claude).** Extract the answer, then fix before anything else:
    - appearance or facts invented from memory;
    - viewers who "remember" or "know" what they cannot (the most frequent DeepSeek error);
@@ -50,7 +52,7 @@ Arc-level planning and GPT reports go in `<Project>/03_Development/arcs/rewrite-
    Check each answer before splicing (`python 01_Origine/04_Tools/VaultTool/Validation/degeneration.py <pasted block>`: a cut answer, a repeated scene, a label or an assistant's remark; a cut block is asked for again, not completed by hand). Then run `chapter_gate.py <draft>` (it runs `ai_tells_check`, `style_metrics` and `pov_leak_check`). If the draft is under the project's floor, report it; add **real** content, never padding. Plan for it: in PPCT about half the first drafts were under the floor, some by 40 % (ch42: 928 against 1,500). Ask DeepSeek for one to four named passages, each with its exact insertion point and concrete content (a street on the way, a room someone looks into, a morning exchange), then splice them yourself. A construct hit can be a false positive (`“Rider”一句话不说` matched the post-quote-tag pattern): rephrase rather than argue with the gate.
 4. **Review (GPT).** One ChatGPT project per story (CLS: project "CLS", *Project-only memory*). Send the brief + full chapter text the first time; for re-reviews send only the changed passages. Tell GPT the project's own rules up front so it does not flag them (e.g. CLS: Welt's cracked glasses are deliberate; describe appearance before the name). Ask for strengths in two lines, and for the findings as one ```json block in the format of `shared/working-standard.md` §5 (paste the format and the category list into the chat once; severity `FAIL`/`WARN`/`NOTE`; `quote` = the sentence copied from the chapter, not translated, not shortened except with `[...]`; at most six, ranked). Save the block and run `finding_check.py --target <draft> <file>`.
 5. **Final check (Claude).** Start from the proven findings; for an unproven one, find the passage yourself or refute it. Verify each GPT point against the text and the vault: a real quotation does not make the claim true. Apply the true ones; record the ones not followed and why. Re-run the checks; record numbers in `-kiem.md`. GPT is right most often about characters concluding beyond their evidence; it is wrong most often when it argues against a beat the approved plan or the canon fixes (a Servant recalled by command spell from a car; a dark seal relit by tracing). Those go in the "not followed" column with the plan line that overrides. After GPT edits, re-count: trims can push a chapter back under the floor.
-6. **Parallel branch.** When the rewrite is a parallel version: never touch the `final` chapters or state files, never run `state_apply`; record the branch in `06_Alternate_Versions/branches/<branch>.md` with a progress row per arc, the chat URLs and the lessons; after each arc, confirm the old `chNN-chapter.md` files kept their modification time.
+6. **Parallel branch.** When the rewrite is a parallel version: never touch the committed chapters or state files, never run `state_apply`; record the branch in `06_Alternate_Versions/branches/<branch>.md` with a progress row per arc, the chat URLs and the lessons; after each arc, confirm the old `chNN-chapter.md` files kept their modification time.
 
 ## 4. Browser mechanics (built-in browser)
 

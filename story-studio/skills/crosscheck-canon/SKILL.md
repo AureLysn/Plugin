@@ -7,6 +7,7 @@ description: "Reconcile story facts against primary franchise canon in 05_Evasio
 
 ## 1. Preconditions & Precedence Ladder
 
+- **Web novel sites:** read one chapter at a time with a pause between pages; never fetch many chapters in a row (`shared/working-standard.md` §3, `[[reading-ledger-rule]]`; the block falls on Aurel's IP).
 - Authoritative workflow: `[[crosscheck-canon-workflow]]` (`01_Origine/04_Tools/Workflows/canon-check/crosscheck-canon-workflow.md`), `[[03-precedence]]`, `[[04-lanes]]` §2.2, `[[canon-reference-fidelity]]`.
 - Remember the precedence order in `[[03-precedence]]`: within a continuation project, explicit events and rules established by the fic (`fic_explicit` / `project_locked`) override baseline franchise canon (`official_canon`), **provided the divergence is deliberate and documented**.
 
