@@ -132,11 +132,50 @@ def nested_cases(tmp: Path) -> list[tuple[str, object, str]]:
     ]
 
 
+CWD = {"dir": None}  # working folder given to the hook: a folder outside any repository
+
+
+def disclosure_cases(tmp: Path) -> list[tuple[str, object, str]]:
+    """D3 of vault-audit-20261124 (0.11.0): ask before a push to a public repository, `gh repo`
+    made public, and a commit on `main` in a main tree."""
+    def git(*a, cwd):
+        subprocess.run(["git", *a], cwd=str(cwd), check=True, capture_output=True)
+    pub, priv = tmp / "pub", tmp / "priv"
+    for repo, url in ((pub, "https://github.com/AureLysn/Evasion.git"),
+                      (priv, "https://github.com/AureLysn/Aurelysn.git")):
+        repo.mkdir()
+        git("init", "-q", "-b", "main", cwd=repo)
+        git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "x", cwd=repo)
+        git("remote", "add", "origin", url, cwd=repo)
+    git("remote", "add", "pub", "git@github.com:aurelysn/portfolio.git", cwd=priv)
+    git("worktree", "add", "-q", "-b", "feat/x", str(tmp / "wt-d3"), cwd=priv)
+    P, Q, W = pub.as_posix(), priv.as_posix(), (tmp / "wt-d3").as_posix()
+    return [
+        (f"git -C {P} push origin feat/x", "ask", "push lên repo public (origin)"),
+        (f"cd {P} && git push", "ask", "push không tên remote, repo public"),
+        (f"git -C {Q} push pub feat/x", "ask", "push lên remote public bằng SSH"),
+        (f"git -C {Q} push https://github.com/AureLysn/Plugin feat/x", "ask", "push thẳng URL public"),
+        (f"git -C {W} push origin feat/x", 0, "push lên repo private được phép"),
+        (f'git -C {Q} commit -m "x"', "ask", "commit trên main ở cây chính"),
+        (f'bash -c "cd {Q} && git commit -m x"', "ask", "commit trên main, bọc trong bash -c"),
+        (f'git -C {W} commit -m "x"', 0, "commit trong worktree trên nhánh riêng được phép"),
+        (f"git -C {Q} commit --dry-run", 0, "commit --dry-run được phép"),
+        ("gh repo create AureLysn/moi --public", "ask", "gh repo create --public"),
+        ("gh repo create AureLysn/moi --private", 0, "gh repo create --private được phép"),
+        ("gh repo edit AureLysn/x --visibility public --accept-visibility-change-consequences", "ask",
+         "gh repo edit --visibility public"),
+        ("gh repo edit AureLysn/x --visibility=private", 0, "gh repo edit sang private được phép"),
+        (f"echo git -C {P} push", 0, "echo không phải lệnh push"),
+    ]
+
+
 def run(cmd: str, claude: bool) -> tuple[int, str]:
     if claude:
         payload = {"hook_event_name": "PreToolUse", "tool_name": "Bash", "tool_input": {"command": cmd}}
     else:
         payload = {"toolName": "run_command", "toolInput": {"CommandLine": cmd}}
+    if CWD["dir"]:
+        payload["cwd"] = CWD["dir"]
     r = subprocess.run([sys.executable, str(HOOK)], input=json.dumps(payload, ensure_ascii=False),
                        capture_output=True, text=True, encoding="utf-8")
     return r.returncode, r.stdout
@@ -156,7 +195,9 @@ def result(cmd: str, claude: bool) -> object:
 def main() -> int:
     tmp = Path(tempfile.mkdtemp(prefix="test_git_pha_huy_"))
     try:
-        failed, total = run_cases(CASES + nested_cases(tmp))
+        (tmp / "ngoai").mkdir()
+        CWD["dir"] = str(tmp / "ngoai")
+        failed, total = run_cases(CASES + nested_cases(tmp) + disclosure_cases(tmp))
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     print(f"\n{total - failed}/{total} ca đúng.")

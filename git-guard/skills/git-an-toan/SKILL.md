@@ -40,6 +40,7 @@ git worktree list
 | `<gate> \| tail; echo $?` | `chan_exit_sau_ong.py` | Run the gate without piping, or use `set -o pipefail` / `${PIPESTATUS[0]}` |
 | Branch switch on `D:\AureLysn`, `05_Evasion` or `04_Portfolio` | `chan_checkout_cay_chinh.py` | Create an external worktree (`D:\AureLysn-wt\<slug>`); use `git checkout -- <file>` only for single-file restore |
 | `git add -A` / `--all` / `.` / `./` / `:/` / `*` | `chan_git_pha_huy.py` | Stage files by path (`nhanh-va-commit` §3) |
+| A push to a public repository (`AureLysn/Evasion`, `Portfolio`, `Plugin`), `gh repo create --public`, `gh repo edit --visibility public`, and a commit on `main` in a main tree (asks, since 0.11.0: D3 of `[[vault-audit-20261124]]`) | `chan_git_pha_huy.py` | Push to a public remote only after the disclosure scan of `pr-va-merge` §1 step 4 and Aurel's choice; commit on a branch in a worktree (§4). Already public: `git-cuu-ho` Case 6 |
 | Permanent delete in the vault, a worktree or a store, or a recursive delete outside the scratchpad, temp and cache folders (asks) | `chan_xoa_vinh_vien.py` | Move to `_to_delete/<YYYY-MM-DD>/`, or work in the session scratchpad; delete only after Aurel confirms in the prompt |
 | Editing `CLAUDE.md`, a `hooks.json`, `.claude/settings*.json`, a plugin manifest, an installed plugin or a hook rule note (asks) | `chan_sua_rao_chan.py` | Change guardrails only as a task Aurel gave; she confirms in the prompt |
 

@@ -24,7 +24,7 @@ description: "Push feature branches, open GitHub Pull Requests via gh CLI, verif
    git log HEAD..origin/main --oneline
    ```
 3. If `origin/main` has new commits, rebase or merge `origin/main` into the feature branch inside the worktree and re-run the repository's gates (`nhanh-va-commit` §2; for the vault, `vault-ops` `kiem-tra-he-thong`).
-4. **Disclosure scan before a push to a public remote** (Aurel, 2026-11-28; `[[14-safety]]` §2). A pushed branch is public at once, before any merge, and a disclosure cannot be taken back. Routine pushes are allowed; a new disclosure needs this scan and Aurel's choice first. Check the remote:
+4. **Disclosure scan before a push to a public remote** (Aurel, 2026-11-28; `[[14-safety]]` §2). A pushed branch is public at once, before any merge, and a disclosure cannot be taken back. Routine pushes are allowed; a new disclosure needs this scan and Aurel's choice first. Since 0.11.0 the destructive-Git hook asks Aurel before any push to a public repository, by whatever path it comes (D3 of `[[vault-audit-20261124]]`): the scan comes first, so that Aurel answers that prompt knowing what goes public. Check the remote:
    ```bash
    gh repo view --json visibility --jq .visibility
    ```

@@ -1,6 +1,6 @@
 ---
 name: git-cuu-ho
-description: "Diagnose and recover from Git faults without losing work: stale index.lock, CRLF/LF full-file diffs, commits on the wrong branch, merge conflicts on vault-index.json, or recovering lost commits via reflog. Use when a Git command fails or git status shows unexpected state."
+description: "Diagnose and recover from Git faults without losing work: stale index.lock, CRLF/LF full-file diffs, commits on the wrong branch, merge conflicts on vault-index.json, recovering lost commits via reflog, or something that should not be public already on a public repository. Use when a Git command fails, git status shows unexpected state, or a leak to a public remote is found."
 ---
 
 # `git-cuu-ho` — Git Fault Diagnosis & Safe Recovery
@@ -72,3 +72,36 @@ If commits were made on local `main` before pushing:
    git reflog -n 20
    ```
 2. Inspect the commit contents read-only (`git show --stat <hash>`) and restore specific files via `git checkout <hash> -- <path>` or create a recovery branch (`git branch rescue/<slug> <hash>`).
+
+---
+
+## Case 6 — Something That Should Not Be Public Is Already on a Public Repository
+
+The playbook of decision D5 of `[[vault-audit-20261124]]` (AV-124, 2026-12-06), drawn from `TD-022`,
+`TD-023` and `[[evasion-history-check-20261130]]`. A disclosure cannot be taken back, only narrowed: every
+step past 1 and 2 is Aurel's decision (`[[14-safety]]` §2, `CLAUDE.md` §2), and history rewrites are
+destructive. Work in a fresh clone or worktree, never in the main tree.
+
+1. **Stop and measure, read-only.** Name what leaked (path, kind: personal data, local paths, a client's
+   material, third-party text, credentials), where it is (current tree, history only, pull-request refs,
+   PR titles and bodies, cached views) and since when: `git log --all --oneline -- <path>`,
+   `git ls-files <path>`, `gh api repos/<owner>/<repo>/contents/<path>`. A credential is revoked or
+   rotated first, before anything else.
+2. **Put the options to Aurel** with what each leaves behind:
+   - **Untrack and ignore** (`git rm --cached <path>`, a `.gitignore` line, one PR): the file leaves the
+     tip; every earlier commit still serves it.
+   - **Keep the file local-only** (`[[index-inclusion-rules]]` §5): when the note must stay on Aurel's disk.
+   - **Rewrite the history** of that path (`git filter-branch --index-filter` or `git filter-repo` in a
+     fresh clone, then `git push --force-with-lease` per branch, which the destructive-Git hook asks
+     about): compare commit counts, authors, dates and messages before and after; check that each
+     rewritten commit differs from its old one by the removed paths only; check `gh api` returns 404 for
+     them. Merge commits lose GitHub's signature. Move every local checkout to the new history and keep
+     the old one only on local `archive/*` branches, which are **never pushed**.
+   - **Ask GitHub Support** to remove cached views and the refs of closed pull requests: until it acts,
+     the old commits stay downloadable through those refs, whatever the rewrite did. Only Aurel can send it.
+   - **Edit what lives outside Git:** PR titles and bodies, and each description's edit history (deleted
+     per revision by an account with write access).
+3. **Record** the leak and each step in an open item (`[[open-items-dashboard]]` for the system, the
+   project's `viec-mo` otherwise), with the commands and their checks labelled (`CLAUDE.md` §1, invariant 11).
+4. **Prevent the next one:** the disclosure scan of `pr-va-merge` §1 step 4 runs before every push to a
+   public remote, and since `git-guard` 0.11.0 the hook asks Aurel before such a push (D3).
