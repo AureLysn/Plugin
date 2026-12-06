@@ -15,6 +15,15 @@ Ask Aurel — the commands `git-an-toan` §3 allows only with Aurel's explicit c
   so the permission prompt is Aurel's confirmation.
   Any other host (Google Antigravity, which only reads exit codes): exit 2.
 
+Ask Aurel, decision D3 of vault-audit-20261124 (AV-174, MFR:C3; 0.11.0, 2026-12-06) — a step
+that cannot be taken back, which the skills alone guarded:
+  `git push` to a public repository (`PUBLIC_REPOS`, the public rows of the vault README §4; a
+  remote named or the branch's push remote, else `origin`, read with `git remote get-url --push`);
+  `gh repo create … --public` and `gh repo edit … --visibility public`;
+  `git commit` on the branch `main` in a main tree (not a linked worktree; `nhanh-va-commit`).
+  These need the repository, so they are read through `duong_dan.walk` and `git` itself; a
+  directory that cannot be resolved, or a remote that cannot be read, is not asked about.
+
 Only the command word of each segment counts: a quoted string, a heredoc body or
 `echo git add -A` is not a Git command. A command handed to another program
 (`bash -c "…"`, `powershell -Command "…"`, `cmd /c …`, `& "…\\git.exe"`, `Start-Process`,
@@ -56,6 +65,12 @@ try:
     PATHS = True
 except Exception:
     PATHS = False
+
+import subprocess
+
+# Public repositories of the vault (README §4). A push to one of them is a disclosure (14-safety §2).
+PUBLIC_REPOS = ("aurelysn/evasion", "aurelysn/portfolio", "aurelysn/plugin")
+PUBLIC_URL = re.compile(r"github\.com[:/]+([^/\s]+/[^/\s]+?)(?:\.git)?/?$", re.I)
 
 HEREDOC = re.compile(r"<<-?\s*['\"]?(\w+)['\"]?.*?\n\1\b", re.S)
 QUOTED = re.compile(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'')
@@ -161,6 +176,101 @@ def nested_checkouts(cmd: str, cwd: str | None, shell: str | None) -> str | None
     return None
 
 
+def _git(cwd: str, *args: str) -> str | None:
+    try:
+        r = subprocess.run(["git", "-C", cwd, *args], capture_output=True, text=True,
+                           encoding="utf-8", errors="replace", timeout=10)
+    except Exception:
+        return None
+    return r.stdout.strip() if r.returncode == 0 else None
+
+
+def public_url(url: str | None) -> bool:
+    m = PUBLIC_URL.search(url or "")
+    return bool(m) and m.group(1).lower() in PUBLIC_REPOS
+
+
+def _git_words(words: list[str], scope) -> tuple[str | None, str | None, list[str]]:
+    """(directory, subcommand, its arguments) of `git [-C dir] [opts] sub args`."""
+    cwd = scope.cwd
+    i = 0
+    while i < len(words) and words[i].startswith("-"):
+        if words[i] == "-C" and i + 1 < len(words):
+            cwd = scope.resolve(words[i + 1]) if cwd or os.path.isabs(words[i + 1]) else None
+        i += 2 if words[i] in GLOBAL_OPTS_WITH_VALUE else 1
+    if i >= len(words):
+        return cwd, None, []
+    return cwd, words[i], words[i + 1:]
+
+
+def push_is_public(cwd: str, args: list[str]) -> str | None:
+    pos = [a for a in args if not a.startswith("-")]
+    if pos and ("://" in pos[0] or "@" in pos[0] or pos[0].startswith("github.com")):
+        url = pos[0]
+    else:
+        remote = pos[0] if pos else None
+        if remote is None:
+            branch = _git(cwd, "symbolic-ref", "--short", "-q", "HEAD")
+            remote = (branch and (_git(cwd, "config", f"branch.{branch}.pushRemote")
+                                  or _git(cwd, "config", f"branch.{branch}.remote"))) or "origin"
+        url = _git(cwd, "remote", "get-url", "--push", remote)
+    if public_url(url):
+        m = PUBLIC_URL.search(url)
+        return f"git push lên repo PUBLIC {m.group(1)}"
+    return None
+
+
+def commit_on_main_tree(cwd: str, args: list[str]) -> str | None:
+    if "--dry-run" in args:
+        return None
+    out = _git(cwd, "rev-parse", "--absolute-git-dir", "--git-common-dir")
+    branch = _git(cwd, "symbolic-ref", "--short", "-q", "HEAD")
+    if not out or branch != "main":
+        return None
+    lines = out.splitlines()
+    if len(lines) < 2:
+        return None
+    git_dir, common = lines[0], lines[1]
+    if not os.path.isabs(common):
+        common = os.path.join(cwd, common)
+    if os.path.normcase(os.path.normpath(git_dir)) != os.path.normcase(os.path.normpath(common)):
+        return None  # a linked worktree
+    return "git commit trên nhánh main ở cây chính"
+
+
+def gh_public(words: list[str]) -> str | None:
+    if words[:1] != ["repo"] or len(words) < 2:
+        return None
+    rest = [w.lower() for w in words[2:]]
+    if words[1] == "create" and "--public" in rest:
+        return "gh repo create --public (tạo repo PUBLIC)"
+    if words[1] == "edit":
+        for k, w in enumerate(rest):
+            if w == "--visibility=public" or (w == "--visibility" and rest[k + 1:k + 2] == ["public"]):
+                return "gh repo edit --visibility public (chuyển repo thành PUBLIC)"
+    return None
+
+
+def disclosure(cmd: str, cwd: str | None, shell: str | None) -> str | None:
+    """Label of a step that discloses or commits on main (D3), else None."""
+    for c in walk(cmd, cwd, shell):
+        words = [t.value for t in c.args]
+        if c.program == "gh":
+            hit = gh_public(words)
+            if hit:
+                return hit
+            continue
+        if c.program != "git":
+            continue
+        d, sub, args = _git_words(words, c.scope)
+        if not d or not os.path.isdir(d) or sub not in ("push", "commit"):
+            continue
+        hit = push_is_public(d, args) if sub == "push" else commit_on_main_tree(d, args)
+        if hit:
+            return hit
+    return None
+
+
 def check(cmd: str) -> tuple[str, str] | None:
     stripped = QUOTED.sub('""', HEREDOC.sub("", cmd))
     found: tuple[str, str] | None = None
@@ -181,6 +291,11 @@ BLOCK_MSG = (
     "  Không stage cả cây làm việc (`nhanh-va-commit` §3): dễ kéo theo file rác, file bí mật\n"
     "  hoặc thay đổi của phiên khác vào commit.\n"
     "  Cách đúng: `git add <file-1> <file-2> …` theo đúng danh sách đã kiểm, rồi `git diff --cached --stat`."
+)
+ASK_PUBLIC_MSG = (
+    "{label}: bước này không rút lại được (D3 của vault-audit-20261124; 14-safety §2).\n"
+    "  Push lên repo public cần quét disclosure và lựa chọn của Aurel trước (`pr-va-merge` §1 bước 4);\n"
+    "  commit thì làm trên nhánh riêng trong worktree (`nhanh-va-commit`). Aurel xác nhận ở hộp hỏi này."
 )
 ASK_MSG = (
     "{label}: lệnh này xoá hoặc ghi đè công việc và không hoàn tác được dễ dàng.\n"
@@ -212,21 +327,26 @@ def main() -> int:
         if hit is None and PATHS:
             label = nested_checkouts(cmd, cwd, shell_of(data))
             hit = ("ask", label) if label else None
+        if hit is None and PATHS:
+            label = disclosure(cmd, cwd, shell_of(data))
+            hit = ("ask-public", label) if label else None
     except Exception as e:
         return unreadable(f"lỗi khi kiểm: {type(e).__name__}: {e}", default=1)
     if not hit:
         return 0
     kind, label = hit
+    ask_msg = ASK_PUBLIC_MSG if kind == "ask-public" else ASK_MSG
+    kind = "ask" if kind == "ask-public" else kind
     if kind == "ask" and "hook_event_name" in data:
         print(json.dumps({
             "hookSpecificOutput": {
                 "hookEventName": "PreToolUse",
                 "permissionDecision": "ask",
-                "permissionDecisionReason": ASK_MSG.format(label=label),
+                "permissionDecisionReason": ask_msg.format(label=label),
             }
         }, ensure_ascii=False))
         return 0
-    msg = BLOCK_MSG.format(label=label) if kind == "block" else "CHẶN: " + ASK_MSG.format(label=label)
+    msg = BLOCK_MSG.format(label=label) if kind == "block" else "CHẶN: " + ask_msg.format(label=label)
     print(msg, file=sys.stderr)
     return 2
 
