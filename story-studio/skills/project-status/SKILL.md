@@ -24,8 +24,11 @@ Answers the question: **What happens next on this project?**
    ```
 2. **Inspect Project Health via `vault_doctor.py` (`executed`):**
    ```bash
-   python 01_Origine/04_Tools/VaultTool/Core/vault_doctor.py --include-fiction --zone 05_Evasion/01_Oeuvre/Studio/<Branch>/[CODE]
+   python 01_Origine/04_Tools/VaultTool/Core/vault_doctor.py --include-fiction --zone 05_Evasion/01_Oeuvre/Studio/<Branch>/<CODE>_<slug>
    ```
+   The project folder is `<CODE>_<slug>`, not the bare code. Treat
+   `Checked: 0` as a failure, not a pass: the zone path is wrong (the doctor warns, and exits 2 when the
+   folder does not exist).
 3. **Audit Active Hooks & Open Questions (`Tracking/hook_ledger.py`):**
    ```bash
    python 01_Origine/04_Tools/VaultTool/Tracking/hook_ledger.py --project <CODE>

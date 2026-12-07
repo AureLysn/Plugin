@@ -40,7 +40,9 @@ returns `[cmd]`, which is how the hooks behaved before this module (git-guard < 
 because Python would decode stdin with the console code page (cp1252 here) and garble Vietnamese.
 `unreadable(reason)` is the shared fail mode (plugin-benchmark-20261124 G4): input a hook
 cannot read is allowed by default (fail open, as documented since 2026-11-23); with
-`GIT_GUARD_STRICT=1` in the environment the hook blocks it instead and says why.
+`GIT_GUARD_STRICT=1` in the environment the hook blocks it instead and says why. An internal error
+exits 1, which `"onFailure": "block"` in `hooks.json` turns into a block since git-guard 0.12.0 and
+vault-ops 0.13.0 (AV-194), as are a crash, a missing `python` and a timeout.
 """
 
 from __future__ import annotations

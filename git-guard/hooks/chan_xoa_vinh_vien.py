@@ -17,7 +17,8 @@ see assigned) counts as risky when the delete is recursive or the command runs i
 Delete commands: `rm`, `unlink`, `shred`, `rmdir`/`rd` and `del`/`erase` (cmd `/s`),
 `Remove-Item` and its aliases, `find … -delete` or `-exec rm`, `robocopy … /MIR` or `/PURGE`
 (deletes in the destination), `[IO.Directory]::Delete(…)` and `[IO.File]::Delete(…)`.
-Commands handed to another program are unwrapped first, and `cd` and variables set earlier in
+A delete whose targets come from a pipe or `xargs` (`… | Remove-Item`, `… | xargs rm`) always asks,
+since the hook cannot see them (0.12.0, AV-183). Commands handed to another program are unwrapped first, and `cd` and variables set earlier in
 the same command are followed, into `if { }` bodies and subshells too (`duong_dan.walk`). Not
 covered: deletes run inside scripts or `python -c` (`shutil.rmtree`, `os.remove`), and `git rm`.
 
@@ -148,6 +149,10 @@ def judge(recursive: bool, targets: list[str], scope: Scope) -> str | None:
 def check(cmd: str, cwd: str | None, shell: str | None) -> str | None:
     for c in walk(cmd, cwd, shell):
         call = delete_call(c.program, c.toks, c.k) if c.program else None
+        if call and not call[1] and c.program in DELETERS:
+            # 0.12.0 (AV-183): `… | Remove-Item`, `… | xargs rm`: the targets come from a pipe, which
+            # this hook cannot see, so it asks whatever the folder.
+            return f"{c.program} (đích lấy từ pipe hoặc xargs, hook không thấy được)"
         reason = judge(*call, c.scope) if call else None
         if reason:
             return f"{c.program} {reason}"

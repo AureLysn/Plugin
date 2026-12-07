@@ -38,6 +38,12 @@ CASES = [
     ("cd /d/AureLysn && rm -rf tmp", "Bash", HOME, "ask", "cd vào vault rồi rm -rf"),
     ('bash -c "rm -rf D:/AureLysn/x"', "Bash", HOME, "ask", "bọc trong bash -c"),
     ("find D:/AureLysn/06_Station -name '*.tmp' -delete", "Bash", HOME, "ask", "find -delete trong vault"),
+    # 0.12.0 (AV-183): targets from a pipe or xargs
+    ("Get-ChildItem 06_Station -Filter *.md | Remove-Item", "PowerShell", VAULT, "ask", "Get-ChildItem | Remove-Item trong vault"),
+    ("Get-ChildItem D:\\AureLysn\\06_Station -Recurse | Remove-Item -Force", "PowerShell", HOME, "ask", "Get-ChildItem -Recurse | Remove-Item -Force"),
+    ("ls *.md | xargs rm", "Bash", VAULT, "ask", "ls | xargs rm"),
+    ("find . -name x -print0 | xargs -0 rm -rf", "Bash", HOME, "ask", "find | xargs -0 rm -rf"),
+    ("ls | xargs echo", "Bash", VAULT, 0, "xargs không xoá"),
     ("find . -name '*.bak' -exec rm {} +", "Bash", VAULT, "ask", "find -exec rm trong vault"),
     ('robocopy D:\\AureLysn "G:\\My Drive\\AureLysn\\Mirror" /MIR', "PowerShell", HOME, "ask", "robocopy /MIR vào kho"),
     ('[System.IO.Directory]::Delete("D:\\AureLysn\\x", $true)', "PowerShell", HOME, "ask", ".NET Directory.Delete"),
