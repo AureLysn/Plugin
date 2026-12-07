@@ -5,7 +5,9 @@ on a main tree of the vault (`D:\\AureLysn`, and the nested repositories `05_Eva
 Why: The main vault tree stays on `main` while Obsidian is open. Switching branches on the main
 tree mutates files under Obsidian and collides with concurrent sessions. Parallel branch work must
 use an external `git worktree` (see `git-an-toan`).
-Single-file restoration (`git checkout -- <path>`, `git checkout HEAD -- <path>`) is allowed.
+Single-file restoration (`git checkout -- <path>`, `git checkout HEAD -- <path>`) is not a branch switch;
+since 0.12.0 `chan_git_pha_huy` asks Aurel before it (AV-176). A folder inside a main tree counts as
+the main tree, and global options before the subcommand are read (0.12.0, AV-175).
 
 Exit 0 = allow, 2 = block.
 """
@@ -14,6 +16,7 @@ from __future__ import annotations
 
 import json
 import os
+import posixpath
 import re
 import sys
 from pathlib import Path
@@ -53,20 +56,35 @@ def norm_path(p: str) -> str:
 
 
 def is_cay_chinh(p: str) -> bool:
-    return norm_path(p) in CAY_CHINH
+    """A main tree, or a folder inside one (0.12.0, AV-175: `cd 01_Origine` used to pass).
+    The app's worktrees under `.claude/worktrees/` are not part of the main tree."""
+    n = posixpath.normpath(norm_path(p)) if p else ""
+    if n in CAY_CHINH:
+        return True
+    return n.startswith("d:/aurelysn/") and "/.claude/worktrees/" not in n + "/"
+
+
+def join_dir(base: str, new: str) -> str:
+    """`cd <new>` from `base`: a relative `new` is joined to `base` (0.12.0, AV-175)."""
+    n = norm_path(new)
+    if re.match(r"^[a-z]:/", n) or n.startswith("/") or not base:
+        return new
+    return norm_path(base) + "/" + n
 
 
 SPLIT_SEG = re.compile(r"(?:;|&&|\|\||&|\n)+")
 CD_CMD = re.compile(r"^\s*(?:cd|pushd|Set-Location|sl)\s+(?:/d\s+)?(\"[^\"]+\"|'[^']+'|\S+)", re.I)
-GIT_C = re.compile(r"\bgit\s+-C\s+(\"[^\"]+\"|'[^']+'|\S+)")
+# 0.12.0 (AV-175): other global options may come before `-C` or the subcommand.
+GLOBAL_OPT = r"(?:-c\s+\S+\s+|--(?:git-dir|work-tree|namespace)(?:=\S+|\s+\S+)\s+|--?[\w-]+(?:=\S+)?\s+)"
+GIT_C = re.compile(r"\bgit\s+" + GLOBAL_OPT + r"*-C\s+(\"[^\"]+\"|'[^']+'|\S+)")
 
 # Branch-switching commands:
 # 1. `gh pr checkout`
 GH_PR_CO = re.compile(r"\bgh\s+pr\s+checkout\b")
 # 2. `git switch` (always switches branches)
-GIT_SWITCH = re.compile(r"\bgit\s+(?:-C\s+\S+\s+)*switch\b")
+GIT_SWITCH = re.compile(r"\bgit\s+(?:-C\s+\S+\s+|" + GLOBAL_OPT + r")*switch\b")
 # 3. `git checkout` WITHOUT `--` path separator
-GIT_CHECKOUT = re.compile(r"\bgit\s+(?:-C\s+(?:\"[^\"]+\"|'[^']+'|\S+)\s+)*checkout\b([^\n;|&]*)")
+GIT_CHECKOUT = re.compile(r"\bgit\s+(?:-C\s+(?:\"[^\"]+\"|'[^']+'|\S+)\s+|" + GLOBAL_OPT + r")*checkout\b([^\n;|&]*)")
 
 
 def checkout_is_file_restore(tail: str) -> bool:
@@ -92,13 +110,13 @@ def check(cmd: str, cwd: str) -> str | None:
         seg_clean = QUOTED.sub('""', seg)
         m_cd = CD_CMD.match(seg.strip())
         if m_cd:
-            cur_dir = m_cd.group(1)
+            cur_dir = join_dir(cur_dir, m_cd.group(1))
             continue
 
         target_dir = cur_dir
         m_c = GIT_C.search(seg)
         if m_c:
-            target_dir = m_c.group(1)
+            target_dir = join_dir(cur_dir, m_c.group(1))
 
         if not is_cay_chinh(target_dir):
             continue
@@ -129,7 +147,8 @@ def check(cmd: str, cwd: str) -> str | None:
                 "        git -C D:/AureLysn/05_Evasion worktree add D:/AureLysn-wt/evasion-<tên> -b <nhánh> main\n"
                 "        git -C D:/AureLysn/04_Portfolio worktree add D:/AureLysn-wt/portfolio-<tên> -b <nhánh> main\n"
                 "      (nhánh đã có: bỏ `-b`, thay `<nhánh> main` bằng `<nhánh>`).\n"
-                "    - Khôi phục 1 file trên cây chính: dùng `git checkout -- <đường-dẫn-file>` (có `--`)."
+                "    - Khôi phục 1 file: `git checkout -- <đường-dẫn-file>` (có `--`); từ 0.12.0 hook\n"
+                "      `chan_git_pha_huy` hỏi Aurel trước (12-user-profile §3.1)."
             )
     return None
 

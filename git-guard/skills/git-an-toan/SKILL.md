@@ -19,14 +19,14 @@ git worktree list
    - If `.git/index.lock` exists, check whether another Git process or session is active before removing it (see `git-cuu-ho`).
 2. **Verify current branch and working tree:**
    - On the main trees of the vault (`D:\AureLysn`, `D:\AureLysn\05_Evasion`, `D:\AureLysn\04_Portfolio`), the checked-out branch must remain `main` so Obsidian and concurrent sessions always read the canonical state.
-   - Never run `git checkout <branch>`, `git switch`, or `gh pr checkout` directly on one of those three trees (blocked by `chan_checkout_cay_chinh.py`).
+   - Never run `git checkout <branch>`, `git switch`, or `gh pr checkout` directly on one of those three trees or in a subfolder of `D:\AureLysn` (blocked by `chan_checkout_cay_chinh.py`; subfolders since 0.12.0).
 3. **Every repository works by branch → PR (Aurel, 2026-11-14).** Six repositories, with the visibility that `gh repo list AureLysn` reported on 2026-11-28 (`gh repo view --json visibility` gives it for the current one):
    - The vault is three repositories with a GitHub remote each: the root `D:\AureLysn` (`AureLysn/Aurelysn`, **private**), `05_Evasion/` (`AureLysn/Evasion`, **public**) and `04_Portfolio/` (`AureLysn/Portfolio`, **public**, including the website code in `Portfolio_Web/`).
    - The apps `Atelier` (`AureLysn/Atelier`, **private**) and `AureLysnOS` (`AureLysn/AurelysnOS`, **private**) are repositories of their own.
    - `AureLysn/Plugin` (**public**) has no folder of its own: each plugin release copies `01_Origine/03_Systems/Plugin/` into it from a fresh clone (`[[_SYSTEMS-MOC]]` §4.3).
 
    The same rule holds in all six: no commit on `main`; work on a branch in a worktree (§4; for `AureLysn/Plugin`, in the fresh clone), open a PR and merge it (`pr-va-merge`), then pull `main` into the main tree. A fix batch of `[[vault-audit-20261124]]` stops once its PR is open and merges only on Aurel's OK of that PR (`[[session-handoff-workflow]]` step 7). A push to one of the three public repositories publishes what it adds, so `pr-va-merge` §1 step 4 scans it first.
-4. **Push once, at the close of the session** (Aurel, 2026-11-14): commit while working, then push the branch and open the PR when the handoff is written and the gates have passed — not after each commit. The vault's full end-of-session order is in `[[session-handoff-workflow]]`. In `05_Evasion/`, close Nexus before committing `library.db`.
+4. **Push once, at the close of the session** (Aurel, 2026-11-14): commit while working, then push the branch and open the PR when the handoff is written and the gates have passed — not after each commit. The vault's full end-of-session order is in `[[session-handoff-workflow]]`. In `05_Evasion/`, `library.db` is ignored and never committed (it left the history on 2026-11-30, `TD-022`); third-party book text (passages of published works, a store's files) is not committed to a public repository either: the scan of `pr-va-merge` §1 step 4 looks for it.
 
 ---
 
@@ -38,7 +38,7 @@ git worktree list
 | `sed -i` / `sed --in-place` | `chan_sed_i.py` | Use `Edit` for single files or `vaultlib.write_keep_eol()` in Python (`[[ai-tool-and-environment-quirks]]`) |
 | Temp scripts in `$TEMP` / `/tmp` | `chan_nhap_temp.py` | Put reusable scripts in `01_Origine/04_Tools/VaultTool/` or run `python -c "..."` |
 | `<gate> \| tail; echo $?` | `chan_exit_sau_ong.py` | Run the gate without piping, or use `set -o pipefail` / `${PIPESTATUS[0]}` |
-| Branch switch on `D:\AureLysn`, `05_Evasion` or `04_Portfolio` | `chan_checkout_cay_chinh.py` | Create an external worktree (`D:\AureLysn-wt\<slug>`); use `git checkout -- <file>` only for single-file restore |
+| Branch switch on `D:\AureLysn` (any subfolder outside `.claude/worktrees/`, since 0.12.0), `05_Evasion` or `04_Portfolio` | `chan_checkout_cay_chinh.py` | Create an external worktree (`D:\AureLysn-wt\<slug>`). A single-file restore (`git checkout -- <file>`, `git restore <file>`) asks since 0.12.0 (§3) |
 | `git add -A` / `--all` / `.` / `./` / `:/` / `*` | `chan_git_pha_huy.py` | Stage files by path (`nhanh-va-commit` §3) |
 | A push to a public repository (`AureLysn/Evasion`, `Portfolio`, `Plugin`), `gh repo create --public`, `gh repo edit --visibility public`, and a commit on `main` in a main tree (asks, since 0.11.0: D3 of `[[vault-audit-20261124]]`) | `chan_git_pha_huy.py` | Push to a public remote only after the disclosure scan of `pr-va-merge` §1 step 4 and Aurel's choice; commit on a branch in a worktree (§4). Already public: `git-cuu-ho` Case 6 |
 | Permanent delete in the vault, a worktree or a store, or a recursive delete outside the scratchpad, temp and cache folders (asks) | `chan_xoa_vinh_vien.py` | Move to `_to_delete/<YYYY-MM-DD>/`, or work in the session scratchpad; delete only after Aurel confirms in the prompt |
@@ -50,6 +50,7 @@ git worktree list
 
 Never execute any of the following without Aurel's explicit confirmation in the current turn. `chan_git_pha_huy.py` turns the Git items into a permission prompt on Claude Code (a block on other hosts), so the prompt is where Aurel confirms:
 - `git reset --hard`, `git checkout -- .`, `git restore .`, `git clean -fd`
+- `git checkout [<rev>] -- <path>` and `git restore <path>` on a single file (`[[12-user-profile]]` §3.1; asks since 0.12.0, AV-176)
 - `git push --force` or `git push --force-with-lease`
 - `git branch -D <branch>` on unmerged branches
 - `git stash drop` or `git stash clear` (a dropped stash is very hard to get back)

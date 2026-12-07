@@ -1,6 +1,6 @@
 {
   "name": "story-studio",
-  "version": "0.21.1",
+  "version": "0.21.2",
   "description": "Fiction continuation and original story studio for 05_Evasion/01_Oeuvre/: source ingestion, entity extraction, style profiling, drop-point analysis, 7-gate outline planning, chapter drafting with one gate for style, AI tells, POV leaks and broken output, blind continuity/POV verification whose findings must quote the text, and 6-step finalization that marks the state commit (state_committed) apart from final",
   "author": {
     "name": "Aurel"

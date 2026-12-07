@@ -71,7 +71,7 @@ If commits were made on local `main` before pushing:
    ```bash
    git reflog -n 20
    ```
-2. Inspect the commit contents read-only (`git show --stat <hash>`) and restore specific files via `git checkout <hash> -- <path>` or create a recovery branch (`git branch rescue/<slug> <hash>`).
+2. Inspect the commit contents read-only (`git show --stat <hash>`) and create a recovery branch (`git branch rescue/<slug> <hash>`). Restoring single files with `git checkout <hash> -- <path>` overwrites the working copy: ask Aurel first (`[[12-user-profile]]` §3.1; since 0.12.0 the hook asks too).
 
 ---
 
@@ -105,3 +105,18 @@ destructive. Work in a fresh clone or worktree, never in the main tree.
    project's `viec-mo` otherwise), with the commands and their checks labelled (`CLAUDE.md` §1, invariant 11).
 4. **Prevent the next one:** the disclosure scan of `pr-va-merge` §1 step 4 runs before every push to a
    public remote, and since `git-guard` 0.11.0 the hook asks Aurel before such a push (D3).
+
+---
+
+## Case 7 — Every Command or Edit Is Blocked by a Hook Error (`onFailure: block`)
+
+Since `git-guard` 0.12.0 and `vault-ops` 0.13.0 (AV-194 of `[[vault-audit-20261124]]`) a `PreToolUse` hook
+that crashes, times out, cannot start `python` or exits with a code other than 0 and 2 blocks the call. If
+`python` itself is broken, every Bash and PowerShell call (and, with `vault-ops`, every file edit) is
+blocked, the repair commands included.
+
+1. Read the hook error in the blocked call: it names the hook and the failure.
+2. Ask Aurel to disable the plugin whose hook fails, with `/plugin` (Claude Code's plugin menu), and to
+   restart the session; nothing in the repository needs to change.
+3. Repair `python` (or the hook) with the plugin off, run the plugin's test suites, then ask Aurel to
+   enable it again. Record the outage in `[[ai-tool-and-environment-quirks]]`.

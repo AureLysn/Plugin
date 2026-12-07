@@ -34,7 +34,7 @@ description: "Push feature branches, open GitHub Pull Requests via gh CLI, verif
    git diff origin/main...HEAD
    git log --format='%h %an <%ae> | %cn <%ce>%n%B' origin/main..HEAD
    ```
-   Look for a new disclosure: personal data (names, e-mail addresses, phone numbers, postal addresses), keys and tokens (never allowed anywhere, `[[14-safety]]` §1), local machine paths (a user profile folder, drive-letter paths, the Drive mount), unpublished work and client information. A first pass that prints each hit under its file:
+   Look for a new disclosure: personal data (names, e-mail addresses, phone numbers, postal addresses), keys and tokens (never allowed anywhere, `[[14-safety]]` §1), local machine paths (a user profile folder, drive-letter paths, the Drive mount), unpublished work, client information, third-party book text (passages of published works, files of a store) and the private scan terms of `[[14-safety]]` §2.1. A first pass that prints each hit under its file:
    ```bash
    git diff -U0 origin/main...HEAD | grep -i -E '^\+\+\+ |^\+.*(@[a-z0-9-]+\.[a-z]{2,}|\b[a-z]:[/\]|users[/\]|appdata|token|secret|passw|api.?key)'
    ```

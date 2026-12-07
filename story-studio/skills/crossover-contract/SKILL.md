@@ -28,5 +28,5 @@ Draft `<Project>/05_Management/contracts/crossover.md` (`id: rule.<CODE>.crossov
 
 ## 3. Verification & Gate
 
-Run `vault_doctor.py --include-fiction` to verify all declared universes resolve to existing `Database/Fandom/<UNIVERSE>/` notes.
+Check by hand that every code in `universes:` has its folder `Database/Fandom/<UNIVERSE>/` (list that folder and compare); `vault_doctor.py` does not check `universes:`.
 - Include `- Used: crossover-contract` in the handoff block.

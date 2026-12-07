@@ -35,6 +35,14 @@ CASES = [
     ('cd D:/AureLysn && bash -c "git checkout feat/x"', "D:\\Other", 2, "cd vào cây chính rồi bash -c"),
     ('bash -c "git checkout -b feat/x"', "D:\\AureLysn-wt\\test", 0, "bash -c trong worktree ngoài được phép"),
     ('git commit -m "đừng chạy bash -c \'git checkout main\'"', "D:\\AureLysn", 0, "bash -c chỉ nhắc trong commit message"),
+    # 0.12.0 (AV-175): subfolders, relative paths, global options
+    ("cd 01_Origine && git switch feat/x", "D:\\AureLysn", 2, "cd tương đối vào thư mục con của cây chính"),
+    ("git switch feat/x", "D:\\AureLysn\\01_Origine", 2, "cwd là thư mục con của cây chính"),
+    ("git -C D:/AureLysn/01_Origine switch feat/x", "D:\\Other", 2, "git -C thư mục con của cây chính"),
+    ("git --no-pager -C D:/AureLysn checkout feat/x", "D:\\Other", 2, "tuỳ chọn chung trước -C"),
+    ("git -c core.x=y checkout feat/x", "D:\\AureLysn", 2, "git -c trước checkout"),
+    ("git switch feat/x", "D:\\AureLysn\\.claude\\worktrees\\abc", 0, "worktree của app không phải cây chính"),
+    ("cd ../AureLysn-wt/x && git switch feat/x", "D:\\AureLysn", 0, "cd tương đối ra worktree ngoài"),
 ]
 
 

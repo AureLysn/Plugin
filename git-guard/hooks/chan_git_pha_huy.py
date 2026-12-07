@@ -74,7 +74,10 @@ PUBLIC_URL = re.compile(r"github\.com[:/]+([^/\s]+/[^/\s]+?)(?:\.git)?/?$", re.I
 
 HEREDOC = re.compile(r"<<-?\s*['\"]?(\w+)['\"]?.*?\n\1\b", re.S)
 QUOTED = re.compile(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'')
-SPLIT_SEG = re.compile(r"(?:;|&&|\|\||\||&|\n)+")
+SPLIT_SEG = re.compile(r"(?:;|&&|\|\||\||&|\n|\$\(|\)|`)+")
+# 0.12.0 (PB1123:G2): a quoted word with no space is the word itself (`"."`, `"--hard"`); a quoted
+# string with spaces (a commit message) stays a mention.
+QUOTED_WORD = re.compile(r'(["\'])([^\s"\'$`]*)\1')
 ENV_ASSIGN = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*=")
 GLOBAL_OPTS_WITH_VALUE = {"-C", "-c", "--git-dir", "--work-tree", "--namespace", "--exec-path"}
 
@@ -107,6 +110,8 @@ def git_call(seg: str) -> tuple[str, list[str]] | None:
 
 def classify(sub: str, args: list[str]) -> tuple[str, str] | None:
     """Return ('block'|'ask', label) or None."""
+    # 0.12.0 (PB1123:G2): PowerShell's `.\` is `./`.
+    args = [a.replace("\\", "/") for a in args]
     flags = short_flags(args)
     argset = set(args)
     if sub == "add":
@@ -117,10 +122,17 @@ def classify(sub: str, args: list[str]) -> tuple[str, str] | None:
         return "ask", "git reset --hard"
     if sub == "checkout" and argset & WHOLE_TREE:
         return "ask", "git checkout -- . (bỏ mọi thay đổi chưa commit)"
-    if sub == "restore" and argset & WHOLE_TREE:
+    if sub == "checkout" and "--" in args and args[args.index("--") + 1:]:
+        # 0.12.0 (AV-176): 12-user-profile §3.1 needs Aurel's request before a file is restored.
+        return "ask", "git checkout -- <file> (bỏ thay đổi chưa commit của file đó)"
+    if sub == "restore":
         staged_only = ("--staged" in argset or "S" in flags) and not ("--worktree" in argset or "W" in flags)
-        if not staged_only:
+        if staged_only:
+            return None
+        if argset & WHOLE_TREE:
             return "ask", "git restore . (bỏ mọi thay đổi chưa commit)"
+        if any(not a.startswith("-") for a in args):
+            return "ask", "git restore <file> (bỏ thay đổi chưa commit của file đó)"
         return None
     if sub == "clean":
         dry = "--dry-run" in argset or "n" in flags
@@ -271,8 +283,25 @@ def disclosure(cmd: str, cwd: str | None, shell: str | None) -> str | None:
     return None
 
 
+SINGLE_QUOTED = re.compile(r"'[^']*'")
+INNER_SUBST = re.compile(r"\$\(([^()]*)\)")
+
+
+def substitutions(cmd: str) -> list[str]:
+    """Bodies of `$( )`, innermost first, outside single quotes (0.12.0, PB1123:G2)."""
+    text = SINGLE_QUOTED.sub("''", HEREDOC.sub("", cmd))
+    found: list[str] = []
+    for _ in range(10):
+        bodies = INNER_SUBST.findall(text)
+        if not bodies:
+            break
+        found += bodies
+        text = INNER_SUBST.sub("x", text)
+    return found
+
+
 def check(cmd: str) -> tuple[str, str] | None:
-    stripped = QUOTED.sub('""', HEREDOC.sub("", cmd))
+    stripped = QUOTED.sub('""', QUOTED_WORD.sub(r"\2", HEREDOC.sub("", cmd)))
     found: tuple[str, str] | None = None
     for seg in SPLIT_SEG.split(stripped):
         call = git_call(seg.strip())
@@ -318,7 +347,8 @@ def main() -> int:
     cwd = data.get("cwd") or data.get("currentWorkingDirectory") or os.getcwd()
     try:
         hit = None
-        for v in variants(cmd, shell_of(data)):
+        # 0.12.0 (PB1123:G2): also the innermost `$( )` bodies, so a git call nested deeper is seen.
+        for v in [*variants(cmd, shell_of(data)), *substitutions(cmd)]:
             h = check(v)
             if h and (hit is None or h[0] == "block"):
                 hit = h

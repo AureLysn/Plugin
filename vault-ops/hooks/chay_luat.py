@@ -28,7 +28,8 @@ and the first eight characters of the session id — never the command or file t
     python chay_luat.py --try -                        the same, the command read from stdin
     python chay_luat.py --stats [--log FILE]           hits per rule
 
-Exit (hook): 0 = allow, warn, or ask on Claude Code; 1 = the hook failed, the call goes on;
+Exit (hook): 0 = allow, warn, or ask on Claude Code; 1 = the hook failed, which `onFailure: block`
+in hooks.json turns into a block (0.13.0, AV-194; before it the call went on);
 2 = block, or ask on another host. Exit (--check): 0 = valid, 2 = a rule is broken or no vault.
 """
 

@@ -6,35 +6,43 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python \"${CLAUDE_PLUGIN_ROOT}/hooks/chan_git_mv.py\""
+            "command": "python \"${CLAUDE_PLUGIN_ROOT}/hooks/chan_git_mv.py\"",
+            "onFailure": "block"
           },
           {
             "type": "command",
-            "command": "python \"${CLAUDE_PLUGIN_ROOT}/hooks/chan_sed_i.py\""
+            "command": "python \"${CLAUDE_PLUGIN_ROOT}/hooks/chan_sed_i.py\"",
+            "onFailure": "block"
           },
           {
             "type": "command",
-            "command": "python \"${CLAUDE_PLUGIN_ROOT}/hooks/chan_nhap_temp.py\""
+            "command": "python \"${CLAUDE_PLUGIN_ROOT}/hooks/chan_nhap_temp.py\"",
+            "onFailure": "block"
           },
           {
             "type": "command",
-            "command": "python \"${CLAUDE_PLUGIN_ROOT}/hooks/chan_exit_sau_ong.py\""
+            "command": "python \"${CLAUDE_PLUGIN_ROOT}/hooks/chan_exit_sau_ong.py\"",
+            "onFailure": "block"
           },
           {
             "type": "command",
-            "command": "python \"${CLAUDE_PLUGIN_ROOT}/hooks/chan_checkout_cay_chinh.py\""
+            "command": "python \"${CLAUDE_PLUGIN_ROOT}/hooks/chan_checkout_cay_chinh.py\"",
+            "onFailure": "block"
           },
           {
             "type": "command",
-            "command": "python \"${CLAUDE_PLUGIN_ROOT}/hooks/chan_git_pha_huy.py\""
+            "command": "python \"${CLAUDE_PLUGIN_ROOT}/hooks/chan_git_pha_huy.py\"",
+            "onFailure": "block"
           },
           {
             "type": "command",
-            "command": "python \"${CLAUDE_PLUGIN_ROOT}/hooks/chan_xoa_vinh_vien.py\""
+            "command": "python \"${CLAUDE_PLUGIN_ROOT}/hooks/chan_xoa_vinh_vien.py\"",
+            "onFailure": "block"
           },
           {
             "type": "command",
-            "command": "python \"${CLAUDE_PLUGIN_ROOT}/hooks/chan_sua_rao_chan.py\""
+            "command": "python \"${CLAUDE_PLUGIN_ROOT}/hooks/chan_sua_rao_chan.py\"",
+            "onFailure": "block"
           }
         ]
       },
@@ -43,7 +51,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python \"${CLAUDE_PLUGIN_ROOT}/hooks/chan_sua_rao_chan.py\""
+            "command": "python \"${CLAUDE_PLUGIN_ROOT}/hooks/chan_sua_rao_chan.py\"",
+            "onFailure": "block"
           }
         ]
       }
