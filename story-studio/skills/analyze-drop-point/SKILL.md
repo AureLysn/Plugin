@@ -28,5 +28,5 @@ description: "Analyze the exact point where an unfinished source story stopped: 
 4. **Synthesize `<Project>/00_Overview/drop-point.md`** (the name all 14 projects use and `plan_gate.py` looks for)**:**
    - Group open threads into **Immediate (Next `1–3` Chapters)**, **Mid-Arc**, and **Endgame**, and list any open questions (`type: question`, `status: unresolved`) requiring Aurel's decision.
    - Add an **Off-screen** section: characters, events and information the source mentions but never shows on-page (who, what, the chapter that mentions it, what is unknown). Each row also goes to the Off-screen sections of the project's [[Story-Map]] and [[Character-Map]] where the project keeps them (`03_Development/maps/`, `[[story-pipeline]]` step 6).
-5. **Run `vault_index.py --build --include-fiction` and `vault_doctor.py --include-fiction`.**
+5. **Run `vault_index.py --build --include-fiction` and `vault_doctor.py --include-fiction`.** The index command is the main tree's; in a worktree leave out `--include-fiction` (`[[session-handoff-workflow]]` step 5).
 - Include `- Used: analyze-drop-point` in the handoff block.

@@ -44,6 +44,7 @@ When extracting entities, tropes, or canon from a multi-chapter source:
 
 1. **Gate 1 — Pre-Drafting (`plan_gate.py` + Aurel Approval):**
    - Run `plan_gate.py --project <CODE>` before outlining (the earlier stages are in place), complete the `chapter_plan` (`type: chapter_plan`), dispatch `xuong-kiem` (`review-plan`), and **wait for Aurel to approve the outline** before writing chapter prose (`write-chapter`).
+   - In a project whose own notes record that Aurel dropped chapter plans, the approved arc outline and a chapter brief take the plan's place; the condition and the brief are in `write-chapter` §1. Every other project needs the plan.
 2. **Gate 2 — Pre-Finalization (`chapter_gate.py` + `xuong-kiem` + Aurel Sign-off):**
    - Run `chapter_gate.py <chapter.md>` (it measures style targets, banned phrases and broken output, repeats with `--corpus`, and runs `style_metrics`, `ai_tells_check` and `pov_leak_check`), and dispatch `xuong-kiem` (`check-continuity`, `check-style`). The main session checks the returned findings (§5) and writes them and the fixes into `ch<NN>-review.md` beside the chapter; `state_apply.py` refuses to apply without it.
    - Apply `state_apply.py` (which marks the chapter `state_committed: true`; `status` stays) **only** after Aurel approves the chapter and the gates pass: `exit 0`, or `exit 1` with every named line read, recorded and approved as `[[09-gates]]` §2 (Seam 2) says.

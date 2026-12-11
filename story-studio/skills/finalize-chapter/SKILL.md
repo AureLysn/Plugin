@@ -50,6 +50,7 @@ description: "Commit a chapter's state after Gate 2 passes and Aurel approves: g
    python 01_Origine/04_Tools/VaultTool/Core/vault_doctor.py --include-fiction
    python 01_Origine/04_Tools/VaultTool/Reporting/project_table.py
    ```
+   The index command is the main tree's; in a worktree leave out `--include-fiction` (`[[session-handoff-workflow]]` step 5).
 - Include `- Used: finalize-chapter` in the handoff block.
 
 ---
@@ -59,4 +60,4 @@ description: "Commit a chapter's state after Gate 2 passes and Aurel approves: g
 Only on Aurel's word that the whole story is finished (`[[07-state]]` §6, decision D-c):
 1. List the chapters of the project; every one must be committed (`state_committed: true`, or already `final`). Stop and name any that is not.
 2. Set `status: final` and `last_updated` on each chapter, and `status: completed` on the arcs and the project note.
-3. Run `vault_index.py --build --include-fiction` and `vault_doctor.py --include-fiction`.
+3. Run `vault_index.py --build --include-fiction` and `vault_doctor.py --include-fiction`. In a worktree, as in step 6 above.

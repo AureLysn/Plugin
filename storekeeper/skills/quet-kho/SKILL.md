@@ -34,4 +34,5 @@ Before running `asset_scan.py`, check `[[storage-cataloging-plan]]` and `[[11-as
    python 01_Origine/04_Tools/VaultTool/Core/vault_index.py --build --include-fiction
    python 01_Origine/04_Tools/VaultTool/Core/vault_doctor.py --include-fiction
    ```
+   The index command is the main tree's; in a worktree leave out `--include-fiction` (`[[session-handoff-workflow]]` step 5).
 - Include `- Used: quet-kho` in the handoff block.

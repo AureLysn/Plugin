@@ -11,7 +11,7 @@ Answers the question: **What happens next on this project?**
 - Identifies the next actionable step in priority order:
   1. Blocking unresolved question (`type: question`, `status: unresolved`)
   2. Finished chapter draft awaiting verification/review
-  3. Approved chapter plan ready for prose drafting
+  3. Approved chapter plan ready for prose drafting (or a chapter brief, where the project dropped chapter plans: `write-chapter` §1)
   4. Outline planning for the next chapter or arc
 
 ---
