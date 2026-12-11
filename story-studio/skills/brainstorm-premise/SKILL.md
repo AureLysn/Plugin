@@ -30,6 +30,6 @@ Sits before both worldbuilding and planning.
    - **Fixed Elements:** Explicitly chosen by Aurel (`canon_layer: user_canon`, `authority: user`).
    - **Open Elements / Questions:** Undecided mechanics or subplots, registered as `type: question` notes in `<Project>/05_Management/questions/`.
 5. **Rough event flow (`[[story-pipeline]]`, new story step 3):**
-   After `premise.md`, list the main events in order as `type: event` notes, `status: proposed`, in `<Project>/03_Development/timeline/` (or as rows of the Planning layer of the project's [[Story-Map]] in `03_Development/maps/`), with the characters each needs. Aurel approves the flow before any event becomes `planned`.
+   After `premise.md`, list the main events in order as `type: event` notes, `status: proposed`, in `<Project>/03_Development/timeline/` (or as rows of the Planning layer of the project's story map in `03_Development/maps/`), with the characters each needs. Aurel approves the flow before any event becomes `planned`.
 6. **Suggest `worldbuild-original` next (do not run it automatically).**
 - Include `- Used: brainstorm-premise` in the handoff block.

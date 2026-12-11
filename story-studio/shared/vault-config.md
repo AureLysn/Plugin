@@ -11,8 +11,8 @@ Authoritative directory and tool path mapping for **`story-studio`** inside **`D
 | **Fiction Root (`01_Oeuvre`)** | `05_Evasion/01_Oeuvre/` | Root 2 indexed area (`--include-fiction` / `-f`). |
 | **Shared Fandom Canon** | `05_Evasion/01_Oeuvre/Database/Fandom/<UNIVERSE>/` | `scope: universe` (`canon_layer: official_canon` / `fandom_wiki`). **Never** write project-specific facts or project codes here (`[[04-lanes]]`). |
 | **Shared Fiction Principles & Taxonomy** | `05_Evasion/01_Oeuvre/Database/Principle/` · `Database/Taxonomy/` | `scope: global`, `lane: personal`. |
-| **Continuation Projects** | `05_Evasion/01_Oeuvre/Studio/Continue/<CODE>_<slug>/` | `scope: project` (`EMB`, `PPCT`, `TDTB`, `UNTCH`, `CLS`, `TRIAD`, etc.). |
-| **Original Story Projects** | `05_Evasion/01_Oeuvre/Studio/Original/<CODE>_<slug>/` | `scope: project` for original fiction. |
+| **Continuation Projects** | `05_Evasion/01_Oeuvre/Studio/Continue/<CODE>_<slug>/` | `scope: project` (`EMB`, `PPCT`, `TDTB`, `UNTCH`, etc.). |
+| **Original Story Projects** | `05_Evasion/01_Oeuvre/Studio/Original/<CODE>_<slug>/` | `scope: project` for original fiction (`CLS`, `TRIAD`, etc.). |
 | **Reading Library Subsystem (`Kệ Sách`)** | `05_Evasion/02_Library/` | The reading app's code and its own data. The books are in the store `library` (cards in `02_Storage/05_Library/`). No skill writes here. |
 | **Genre & Trope Taxonomy** | `05_Evasion/01_Oeuvre/Database/Taxonomy/` (`Genres/`, `Tropes/`, `AU/`) | Genre maps and cross-fandom tropes (`research-genre`). A fandom's own trope map is `Database/Fandom/<UNIVERSE>/Lore/trope-fandom-<universe>.md`. |
 | **Translation & Desk Subsystem (`Nexus`)** | `05_Evasion/03_Subsystems/Nexus/` | `TranslateCenter` / `Nexus` SQLite (`library.db`) and bilingual chapter sync (`push-to-translate-center`). |
