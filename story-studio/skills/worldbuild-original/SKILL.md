@@ -28,5 +28,5 @@ description: "Build the setting, characters, factions, and rules for a brand-new
    - Proposed by AI: `source.type: inference`, `authority: ai`, `confidence: 0.8`. Once approved by Aurel, update `authority: user`.
 4. **Name Collision Sweep:**
    Check proposed names against all existing projects using `vault_index.py --query "<name>" --include-fiction` to prevent accidental name collisions.
-5. **Verify with `vault_doctor.py --include-fiction` and `vault_index.py --build --include-fiction`.**
+5. **Verify with `vault_doctor.py --include-fiction` and `vault_index.py --build --include-fiction`.** The index command is the main tree's; in a worktree leave out `--include-fiction` (`[[session-handoff-workflow]]` step 5).
 - Include `- Used: worldbuild-original` in the handoff block.

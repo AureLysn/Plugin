@@ -36,4 +36,5 @@ description: "Initialize a new fiction continuation or original story project in
    python 01_Origine/04_Tools/VaultTool/Core/vault_index.py --build --include-fiction
    python 01_Origine/04_Tools/VaultTool/Core/vault_doctor.py --include-fiction
    ```
+   The index command is the main tree's; in a worktree leave out `--include-fiction` (`[[session-handoff-workflow]]` step 5).
 - Include `- Used: init-project` in the handoff block.

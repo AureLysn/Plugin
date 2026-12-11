@@ -1,6 +1,6 @@
 ---
 name: write-chapter
-description: "Draft chapter prose (type: chapter, status: draft) from an approved chapter_plan, enforcing 1 POV per scene, project style targets, and zero AI-tell clichés, then run chapter_gate.py. Use when writing a chapter ('viết chương', 'write-chapter', 'soạn thảo chương')."
+description: "Draft chapter prose (type: chapter, status: draft) from an approved chapter_plan (or from a chapter brief, in a project where Aurel dropped chapter plans), enforcing 1 POV per scene, project style targets, and zero AI-tell clichés, then run chapter_gate.py. Use when writing a chapter ('viết chương', 'write-chapter', 'soạn thảo chương')."
 ---
 
 # `write-chapter` — Chapter Prose Drafting & Gate Verification
@@ -9,6 +9,11 @@ description: "Draft chapter prose (type: chapter, status: draft) from an approve
 
 - Read `[[chapter-drafting-workflow]]` (`01_Origine/04_Tools/Workflows/writing/chapter-drafting-workflow.md`), `shared/working-standard.md`, and the project's `02_Story_Bible/style/targets.md`, `02_Story_Bible/style/signature.md`, and `02_Story_Bible/style/ai-tells.md`.
 - **Hard Precondition:** Never start `write-chapter` unless `<Project>/04_Manuscript/chapters/<arc>/ch<NN>/ch<NN>-plan.md` exists, passed `review-plan`, and has been approved by Aurel (or by the queue's own approval, `shared/working-standard.md` §4).
+- **The one exception: a project where Aurel dropped chapter plans** (0.22.0). It holds only when that project itself records the decision, dated, in its project note `00_Overview/<CODE>.md` or in a `type: decision` note of `05_Management/decisions/`. Another project's decision, a missing plan, or a wish to go faster is no such record: stop and ask Aurel. Where the record exists, two things take the plan's place:
+  1. the arc outline in `<Project>/03_Development/arcs/`, approved by Aurel;
+  2. a chapter brief beside the chapter, `ch<NN>-y-chinh.md` (`type: info`, `canon_layer: planned`): the chapter's place in the arc, its POV, its events with links to their timeline notes, its main ideas, and what must not appear. Write it if it is missing, from the arc outline and the event notes only: a gap is a question for Aurel, never filled by invention. It needs no `review-plan`.
+
+  With no plan beside the chapter, the POV gate has no plan to read bans from: put the secrets the chapter must not touch in `forbidden_secrets:` of the chapter's own frontmatter (`[[05-visibility]]` §4). Gate 2 does not change. A queue has no such route: `giao_viec.py` still waits for `ch<NN>-plan*.md`. In the handoff block, name the note that records the decision and the brief used.
 
 ---
 
@@ -34,5 +39,6 @@ description: "Draft chapter prose (type: chapter, status: draft) from an approve
    A POV finding is settled in the text. If the POV has learned the secret, if a `leak_terms` word is too general, or if this is the planned reveal (`reveal_planned`), the secret note has to change: ask Aurel.
    A broken-output finding that is intended (a word in another script, an ending without a full stop) is waived only by Aurel, in the project's `ai-tells.md`: `gate.degeneration_ok`, one item per waiver (`code` or `code: words of the line`), with the date as a comment. The gate keeps printing what it waived.
    The gate also exits `2`, before reading the chapter, when the project's `02_Story_Bible/style/ai-tells.md` has no full `gate:` block (the measured baseline of the author being continued). That is not a defect of the chapter: an original story (`origin: original` in the project note) needs no block and no flag; a project note without `origin:` takes `--allow-no-gate`; for a continuation, the baseline must be measured first (`analyze-style`), or Aurel waives the gate for the project (in a queue: `config.waived_gates`, with the reason). Do not report Gate 2 as passed in either case without saying which.
-4. **Rebuild index and run `vault_doctor.py --include-fiction`.**
+4. **Keep the prose in its file, and have it critiqued before Aurel reads it** (`[[fiction-working-decisions-20261211]]` F4): never paste chapter prose into the chat. The draft passes the project's write and critique loop first; a green `chapter_gate.py` is not that critique. In the chat, report the file's path, what the critique changed, what goes beyond the outline, and the gate results.
+5. **Rebuild the index (the command for the place: `[[session-handoff-workflow]]` step 5) and run `vault_doctor.py --include-fiction`.**
 - Include `- Used: write-chapter` in the handoff block.

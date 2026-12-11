@@ -11,8 +11,8 @@ Authoritative directory and tool path mapping for **`story-studio`** inside **`D
 | **Fiction Root (`01_Oeuvre`)** | `05_Evasion/01_Oeuvre/` | Root 2 indexed area (`--include-fiction` / `-f`). |
 | **Shared Fandom Canon** | `05_Evasion/01_Oeuvre/Database/Fandom/<UNIVERSE>/` | `scope: universe` (`canon_layer: official_canon` / `fandom_wiki`). **Never** write project-specific facts or project codes here (`[[04-lanes]]`). |
 | **Shared Fiction Principles & Taxonomy** | `05_Evasion/01_Oeuvre/Database/Principle/` · `Database/Taxonomy/` | `scope: global`, `lane: personal`. |
-| **Continuation Projects** | `05_Evasion/01_Oeuvre/Studio/Continue/<CODE>_<slug>/` | `scope: project` (`EMB`, `PPCT`, `TDTB`, `UNTCH`, `CLS`, `TRIAD`, etc.). |
-| **Original Story Projects** | `05_Evasion/01_Oeuvre/Studio/Original/<CODE>_<slug>/` | `scope: project` for original fiction. |
+| **Continuation Projects** | `05_Evasion/01_Oeuvre/Studio/Continue/<CODE>_<slug>/` | `scope: project` (`EMB`, `PPCT`, `TDTB`, `UNTCH`, etc.). |
+| **Original Story Projects** | `05_Evasion/01_Oeuvre/Studio/Original/<CODE>_<slug>/` | `scope: project` for original fiction (`CLS`, `TRIAD`, etc.). |
 | **Reading Library Subsystem (`Kệ Sách`)** | `05_Evasion/02_Library/` | The reading app's code and its own data. The books are in the store `library` (cards in `02_Storage/05_Library/`). No skill writes here. |
 | **Genre & Trope Taxonomy** | `05_Evasion/01_Oeuvre/Database/Taxonomy/` (`Genres/`, `Tropes/`, `AU/`) | Genre maps and cross-fandom tropes (`research-genre`). A fandom's own trope map is `Database/Fandom/<UNIVERSE>/Lore/trope-fandom-<universe>.md`. |
 | **Translation & Desk Subsystem (`Nexus`)** | `05_Evasion/03_Subsystems/Nexus/` | `TranslateCenter` / `Nexus` SQLite (`library.db`) and bilingual chapter sync (`push-to-translate-center`). |
@@ -54,7 +54,7 @@ Always run from the vault root (`D:\AureLysn`):
 | Script Path | Purpose |
 |---|---|
 | `Core/vault_doctor.py --include-fiction` | Validates frontmatter, enums, IDs, and wikilinks across Root 1 + Root 2 |
-| `Core/vault_index.py --build --include-fiction` | Rebuilds Root 1 and Root 2 search indexes |
+| `Core/vault_index.py --build --include-fiction` | Rebuilds Root 1 and Root 2 search indexes, in the main tree. In a worktree leave out `--include-fiction` (`[[session-handoff-workflow]]` step 5) |
 | `Core/context_resolver.py` | Resolves permitted context notes for `--scene <scene-card>` or `--project <CODE> --pov <char>` (`--role writer | planner | reviewer`) |
 | `Validation/chapter_gate.py <chapter.md>` | Chapter gate, one command for all measured checks (`[[07-state]]` §3 step 3): the style targets of the project's `gate:` block, banned phrases, em dash and ASCII ellipsis, broken output (`degeneration.py`), with `--corpus <folder>` the phrases repeated in the chapters of that folder (a flat folder; without it the result says they were not checked), and since 0.20.0 `style_metrics`, `ai_tells_check` and `pov_leak_check`. An original story has no `gate:` block: its length comes from `targets.md`. `gate: false` counts as no block (a continuation stops at exit `2`); a key of `gate:` or `gate.targets` that no tool reads is exit `1`. Dialogue, paragraph and sentence figures are printed, not judged, and so is the share of the file outside the story (exit `1` from a third). Exit `2` blocks; exit `1` names what to read or to take to Aurel, and `--full` prints every place. `--skip <part>` leaves one of the three out, only when Aurel waived it; the result says so |
 | `Validation/degeneration.py <file>` | Broken model output in any text (truncation, repetition, placeholders, refusals, assistant remarks, outline fields, pipeline labels, other scripts); part of `chapter_gate.py`, also for one pasted block |

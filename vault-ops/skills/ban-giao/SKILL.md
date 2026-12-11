@@ -11,7 +11,7 @@ description: "End-of-session handoff procedure: measure live vault state, update
 - Target files:
   - `06_Station/01_Daily_Logs/session-handoff.md` (`[[session-handoff]]`)
   - `06_Station/02_Dashboards/open-items-dashboard.md` (`[[open-items-dashboard]]`)
-- **Project session** (the workflow's *Project session* row): steps 1–4 below are for System Sessions. A project session records its state in its project overview and `05_Management/viec-mo.md` (a portfolio project: `01_Origine/01_Identity/Portfolio_Plan/viec-mo-portfolio.md`), never in `session-handoff` or the dashboard, and then runs steps 5 and 6.
+- **Project session** (the workflow's *Project session* row): steps 1–4 below are for System Sessions. A project session records its state in its project overview and its `viec-mo` where it has one (a story: `05_Management/viec-mo.md`; a portfolio project: `01_Origine/01_Identity/Portfolio_Plan/viec-mo-portfolio.md`; a design project in `03_Atelier/04_Projects/` that is not a portfolio project has none, so its overview note alone), never in `session-handoff` or the dashboard, and then runs steps 5 and 6.
 
 ---
 

@@ -8,6 +8,7 @@ worktree. Each case checks the exit code (always 0) and words the output must or
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -20,6 +21,8 @@ except Exception:
     pass
 
 HOOK = Path(__file__).with_name("nhac_ban_giao.py")
+HANDOFF = "06_Station/01_Daily_Logs/session-handoff.md"
+COMMITTED = "2026-01-02 03:04"          # no file of the test can have this time on disk
 
 
 def make_vault(tmp: Path) -> Path:
@@ -28,12 +31,19 @@ def make_vault(tmp: Path) -> Path:
     (vault / "06_Station/01_Daily_Logs").mkdir(parents=True)
     (vault / "CLAUDE.md").write_text("# CLAUDE\n", encoding="utf-8")
     (vault / "06_Station/01_Daily_Logs/session-handoff.md").write_text("# handoff\nNỘI-DUNG-RIÊNG\n", encoding="utf-8")
+    (vault / "01_Origine/note.md").write_text("x\n", encoding="utf-8")
+    env = {**os.environ, "GIT_AUTHOR_DATE": COMMITTED + ":00", "GIT_COMMITTER_DATE": COMMITTED + ":00"}
     for args in (["init", "-q", "-b", "main"], ["config", "user.email", "t@example.com"], ["config", "user.name", "T"],
-                 ["add", "CLAUDE.md", "06_Station"], ["commit", "-q", "-m", "init"],
+                 ["add", "CLAUDE.md", "06_Station", "01_Origine"], ["commit", "-q", "-m", "init"],
                  ["worktree", "add", "-q", str(tmp / "wt-x"), "-b", "fix/x"]):
-        subprocess.run(["git", *args], cwd=str(vault), check=True, capture_output=True)
+        subprocess.run(["git", *args], cwd=str(vault), check=True, capture_output=True, env=env)
     (vault / "dirty.md").write_text("x\n", encoding="utf-8")
     return vault
+
+
+def start(cwd: Path, source: str = "startup") -> str:
+    _, out = run({"hook_event_name": "SessionStart", "source": source, "cwd": str(cwd)})
+    return json.loads(out)["hookSpecificOutput"]["additionalContext"] if out.strip() else ""
 
 
 def run(payload: object) -> tuple[int, str]:
@@ -57,6 +67,35 @@ def main() -> int:
         results.append(("SessionStart startup: không có lời nhắc sau tóm tắt", "vừa được tóm tắt" not in ctx))
 
         results.append(("SessionStart: không có luật hook thì không nhắc luật", "Luật hook" not in ctx))
+
+        # 0.14.0 (N8): the time of the last commit, not the checkout time of the file.
+        results.append(("bàn giao: giờ của commit cuối, không phải giờ của file",
+                        f"commit lần cuối {COMMITTED}" in ctx and "có sửa đổi chưa commit" not in ctx))
+        wt = tmp / "wt-x"
+        ctx = start(wt)
+        results.append(("bàn giao trong worktree: vẫn là giờ của commit cuối", f"commit lần cuối {COMMITTED}" in ctx))
+        (wt / HANDOFF).write_text("# handoff sửa\n", encoding="utf-8")
+        results.append(("bàn giao đang sửa: nói là chưa commit", "có sửa đổi chưa commit" in start(wt)))
+        subprocess.run(["git", "clone", "-q", "--depth", "1", vault.as_uri(), str(tmp / "nong")], check=True, capture_output=True)
+        ctx = start(tmp / "nong")
+        results.append(("bản clone nông: trỏ tới bàn giao nhưng không đoán giờ",
+                        "[[session-handoff]]" in ctx and "commit lần cuối" not in ctx))
+
+        # 0.14.0 (N2): the nested repositories that this tree lacks.
+        results.append(("cây chính thiếu repo lồng: nói không thấy trên máy", "`05_Evasion/`" in ctx and "không thấy trên máy này" in ctx))
+        nested = ("05_Evasion", "04_Portfolio", "01_Origine/03_Systems/Atelier", "01_Origine/03_Systems/AureLysnOS")
+        for n in nested:
+            (vault / n).mkdir(parents=True)
+        ctx = start(wt)
+        line = next((ln for ln in ctx.splitlines() if "Repo lồng vắng" in ln), "")
+        results.append(("worktree: nêu đủ bốn repo lồng vắng và cây chính để đọc",
+                        all(f"`{n}/`" in line for n in nested) and f"đọc ở `{vault}`" in line
+                        and "không thấy trên máy này" not in line and "không có nghĩa là không tồn tại" in line))
+        results.append(("cây chính có đủ: không nhắc repo lồng", "Repo lồng" not in start(vault)))
+        (wt / "05_Evasion").mkdir()
+        line = next((ln for ln in start(wt).splitlines() if "Repo lồng vắng" in ln), "")
+        results.append(("worktree có sẵn một repo lồng: chỉ nêu những repo còn thiếu",
+                        "05_Evasion" not in line and "`04_Portfolio/`" in line))
         rules = vault / "01_Origine/05_Meta/Rules/hook"
         rules.mkdir(parents=True)
         (rules / "luat-hong.md").write_text("---\ntype: rule\nstatus: active\n---\n\n# x\n", encoding="utf-8")
@@ -77,8 +116,10 @@ def main() -> int:
         results.append(("PreCompact: phiên hệ thống chạy ban-giao, cập nhật session-handoff",
                         "phiên hệ thống: chạy skill vault-ops `ban-giao` để cập nhật [[session-handoff]]" in out))
         results.append(("PreCompact: phiên project ghi vào overview và viec-mo, không vào session-handoff",
-                        "phiên project:" in out and "`05_Management/viec-mo.md`" in out
+                        "phiên project:" in out and "truyện: `05_Management/viec-mo.md`" in out
                         and "không ghi vào [[session-handoff]]" in out))
+        results.append(("PreCompact: project thiết kế chỉ ghi note tổng quan (HT-055)",
+                        "project thiết kế không có, chỉ ghi note tổng quan" in out))
         sys.path.insert(0, str(HOOK.parent))
         import nhac_ban_giao as nbg
         long_text = nbg.precompact_text(["- " + "x" * 3000])
@@ -87,6 +128,10 @@ def main() -> int:
                         and "…" in long_text))
         results.append(("PreCompact: trạng thái ngắn không bị cắt",
                         nbg.precompact_text(["- a"]) == f"{nbg.PRECOMPACT_HEAD}\n- a\n{nbg.PRECOMPACT_TAIL}"))
+
+        long_text = nbg.fit("đầu", ["- " + "x" * 3000], ["- luật hỏng", nbg.RESUME_NOTE])
+        results.append(("SessionStart: danh sách dài bị cắt, lời nhắc cuối vẫn đủ",
+                        len(long_text) <= nbg.LIMIT and long_text.endswith("- luật hỏng\n" + nbg.RESUME_NOTE)))
 
         outside = tmp / "outside"
         outside.mkdir()

@@ -24,5 +24,5 @@ description: "Verify all asset and source sidecars across the vault using asset_
 2. If `[PATH_REL RONG]` appears:
    - Check whether the drive declared in `[[stores]]` is mounted (`claim_check.py --no-scan`).
    - If the binary file was renamed or moved inside its store, update `asset.path_rel` (and `asset.store` if moved across branches) in the sidecar note.
-   - Never delete a broken sidecar silently (`[[CLAUDE]]` Invariant 3).
+   - Correct a wrong field in place, with no note of the old value. Deleting the sidecar file itself, even when its binary is gone for good, needs Aurel's explicit request (`[[CLAUDE]]` Invariant 3): name the card and ask.
 - Include `- Used: kiem-sidecar` in the handoff block.
